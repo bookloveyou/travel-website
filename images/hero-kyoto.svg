@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f2538"/>
+      <stop offset="38%" stop-color="#6b3d4a"/>
+      <stop offset="72%" stop-color="#d4724a"/>
+      <stop offset="100%" stop-color="#f3be7a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="68%" cy="56%" r="28%">
+      <stop offset="0%" stop-color="#fff4d2" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#f8b26a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f8b26a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7cba0" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#2a1d28" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <circle cx="1088" cy="500" r="88" fill="#fff2cc" opacity="0.88"/>
+  <!-- Distant misty mountains -->
+  <path d="M0 640 Q220 490 480 560 T980 520 T1600 570 L1600 900 L0 900 Z" fill="#4e3040" opacity="0.65"/>
+  <path d="M0 690 Q310 560 660 630 T1240 590 T1600 640 L1600 900 L0 900 Z" fill="#35202d" opacity="0.85"/>
+  <rect y="560" width="1600" height="160" fill="url(#mist)"/>
+  <!-- Kyoto Five-Story Pagoda silhouette -->
+  <g transform="translate(880, 225)" fill="#1d141c">
+    <rect x="97" y="0" width="6" height="62"/>
+    <circle cx="100" cy="18" r="5"/>
+    <!-- Tier 1 -->
+    <path d="M48 74 Q100 54 152 74 L142 86 L58 86 Z"/>
+    <rect x="68" y="86" width="64" height="34"/>
+    <!-- Tier 2 -->
+    <path d="M36 132 Q100 108 164 132 L152 146 L48 146 Z"/>
+    <rect x="60" y="146" width="80" height="38"/>
+    <!-- Tier 3 -->
+    <path d="M24 196 Q100 170 176 196 L162 212 L38 212 Z"/>
+    <rect x="52" y="212" width="96" height="42"/>
+    <!-- Tier 4 -->
+    <path d="M12 266 Q100 238 188 266 L172 284 L28 284 Z"/>
+    <rect x="44" y="284" width="112" height="48"/>
+    <!-- Tier 5 -->
+    <path d="M-4 346 Q100 314 204 346 L186 368 L14 368 Z"/>
+    <rect x="34" y="368" width="132" height="90"/>
+    <!-- Warm lit windows -->
+    <rect x="92" y="298" width="16" height="22" fill="#f7b96b" opacity="0.85"/>
+    <rect x="88" y="388" width="24" height="32" fill="#f7b96b" opacity="0.9"/>
+  </g>
+  <!-- Foreground hillside & traditional roofs -->
+  <path d="M0 730 Q420 660 880 710 T1600 680 L1600 900 L0 900 Z" fill="#181219"/>
+  <!-- Autumn maple foliage framing left & right -->
+  <g opacity="0.92">
+    <circle cx="110" cy="790" r="145" fill="#9e2a2b"/>
+    <circle cx="240" cy="830" r="120" fill="#c44536"/>
+    <circle cx="60" cy="670" r="95" fill="#772025"/>
+    <circle cx="1490" cy="780" r="150" fill="#9e2a2b"/>
+    <circle cx="1370" cy="840" r="115" fill="#d46238"/>
+    <circle cx="1540" cy="650" r="95" fill="#772025"/>
+  </g>
+  <!-- Warm glowing stone lanterns -->
+  <g fill="#ffcf7d" opacity="0.9">
+    <circle cx="460" cy="765" r="7"/>
+    <circle cx="610" cy="745" r="6"/>
+    <circle cx="760" cy="735" r="5"/>
+  </g>
+</svg>

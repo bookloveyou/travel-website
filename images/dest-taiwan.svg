@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="twSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#132238"/>
+      <stop offset="48%" stop-color="#2c4969"/>
+      <stop offset="82%" stop-color="#9e5a4f"/>
+      <stop offset="100%" stop-color="#e8a76b"/>
+    </linearGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b35" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#e63946" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#e63946" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#twSky)"/>
+  <!-- Northeast Coast Ocean & Keelung Islet -->
+  <rect y="540" width="1600" height="360" fill="#182f47"/>
+  <path d="M1120 540 Q1190 475 1270 540 Z" fill="#21384f"/>
+  <!-- Misty Coastal Headlands -->
+  <path d="M680 540 Q940 450 1280 510 T1600 470 L1600 620 L680 620 Z" fill="#233748" opacity="0.8"/>
+  <!-- Jiufen Mountain Town Hillside -->
+  <path d="M0 300 Q340 370 680 520 T1240 900 L0 900 Z" fill="#181f29"/>
+  <!-- Tiered Traditional Teahouse Buildings -->
+  <g fill="#252024">
+    <rect x="110" y="370" width="230" height="160"/>
+    <path d="M90 375 Q225 335 360 375 L345 390 L105 390 Z" fill="#141215"/>
+    <rect x="290" y="480" width="260" height="180"/>
+    <path d="M270 485 Q420 445 570 485 L555 500 L285 500 Z" fill="#141215"/>
+    <rect x="500" y="590" width="240" height="180"/>
+    <path d="M480 595 Q620 555 760 595 L745 610 L495 610 Z" fill="#141215"/>
+  </g>
+  <!-- Warm Glowing Windows -->
+  <g fill="#ffd180" opacity="0.88">
+    <rect x="145" y="410" width="42" height="50" rx="3"/>
+    <rect x="210" y="410" width="42" height="50" rx="3"/>
+    <rect x="330" y="520" width="48" height="54" rx="3"/>
+    <rect x="405" y="520" width="48" height="54" rx="3"/>
+    <rect x="545" y="635" width="46" height="50" rx="3"/>
+    <rect x="615" y="635" width="46" height="50" rx="3"/>
+  </g>
+  <!-- Iconic Red Lanterns along Jiufen Steps -->
+  <g>
+    <circle cx="170" cy="390" r="36" fill="url(#lanternGlow)"/>
+    <circle cx="265" cy="390" r="36" fill="url(#lanternGlow)"/>
+    <circle cx="360" cy="500" r="40" fill="url(#lanternGlow)"/>
+    <circle cx="465" cy="500" r="40" fill="url(#lanternGlow)"/>
+    <circle cx="575" cy="610" r="42" fill="url(#lanternGlow)"/>
+    <circle cx="675" cy="610" r="42" fill="url(#lanternGlow)"/>
+    <ellipse cx="170" cy="390" rx="11" ry="15" fill="#e63946"/>
+    <ellipse cx="265" cy="390" rx="11" ry="15" fill="#e63946"/>
+    <ellipse cx="360" cy="500" rx="12" ry="16" fill="#e63946"/>
+    <ellipse cx="465" cy="500" rx="12" ry="16" fill="#e63946"/>
+    <ellipse cx="575" cy="610" rx="13" ry="17" fill="#e63946"/>
+    <ellipse cx="675" cy="610" rx="13" ry="17" fill="#e63946"/>
+  </g>
+</svg>

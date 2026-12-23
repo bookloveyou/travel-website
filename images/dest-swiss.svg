@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="alpsSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c73a8"/>
+      <stop offset="55%" stop-color="#9cc6e6"/>
+      <stop offset="100%" stop-color="#e5f1f8"/>
+    </linearGradient>
+    <linearGradient id="emeraldLake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a9d8f"/>
+      <stop offset="100%" stop-color="#165b5b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#alpsSky)"/>
+  <!-- Snow-capped Swiss Alps -->
+  <polygon points="80,580 420,170 760,580" fill="#6d8299"/>
+  <polygon points="420,170 545,320 455,295 405,345 340,290" fill="#ffffff"/>
+  <polygon points="480,580 860,120 1240,580" fill="#526980"/>
+  <polygon points="860,120 1010,305 910,275 855,335 775,265" fill="#ffffff"/>
+  <polygon points="980,580 1320,210 1650,580" fill="#637a91"/>
+  <polygon points="1320,210 1440,340 1355,320 1295,365 1235,315" fill="#f7fbff"/>
+  <!-- Emerald Alpine Lake -->
+  <rect y="560" width="1600" height="340" fill="url(#emeraldLake)"/>
+  <!-- Mountain reflection -->
+  <polygon points="620,560 860,760 1100,560" fill="#ffffff" opacity="0.16"/>
+  <!-- Green alpine meadows -->
+  <path d="M0 640 Q320 560 660 660 T1180 780 L0 900 Z" fill="#3a6b48"/>
+  <path d="M980 700 Q1290 610 1600 660 L1600 900 L820 900 Z" fill="#2d573a"/>
+  <!-- Swiss Wooden Chalet -->
+  <g transform="translate(260, 560)">
+    <polygon points="-20,55 95,0 210,55" fill="#4a2e1f"/>
+    <rect x="10" y="55" width="170" height="95" fill="#8b5a3c"/>
+    <rect x="10" y="105" width="170" height="45" fill="#e9e2d6"/>
+    <rect x="42" y="72" width="28" height="24" fill="#ffe194"/>
+    <rect x="120" y="72" width="28" height="24" fill="#ffe194"/>
+    <rect x="82" y="112" width="26" height="38" fill="#5c3a24"/>
+  </g>
+  <!-- Pine trees -->
+  <g fill="#1d4029">
+    <polygon points="140,740 175,610 210,740"/>
+    <polygon points="1220,760 1265,590 1310,760"/>
+    <polygon points="1310,790 1350,640 1390,790"/>
+  </g>
+</svg>
