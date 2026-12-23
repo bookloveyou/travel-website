@@ -275,11 +275,15 @@ let activeBuilderDest = "kyoto";
 let customBuilders = JSON.parse(localStorage.getItem("wanderlust_builders") || "{}");
 let draggedIndex = null;
 
+// Cloud API (Cloudflare Workers + D1)
+const STORIES_API_BASE = "https://travel-website-api.sean-ai-0857.workers.dev";
+
 // Stories State
 let storiesData = JSON.parse(localStorage.getItem("wanderlust_stories") || "null") || DEFAULT_STORIES;
 let likedStoryIds = JSON.parse(localStorage.getItem("wanderlust_liked_stories") || "[]");
 let activeStoryFilter = "all";
 let selectedRating = 5;
+let isLoadingStories = false;
 
 // Packing State
 let activePackingDest = "kyoto";
@@ -928,8 +932,26 @@ document.getElementById("builderExportBtn").addEventListener("click", () => {
 });
 
 // =========================================================
-// 4A. 旅人互動牆（篩選、按讚、撰寫心得）
+// 4A. 旅人互動牆（Cloudflare D1 雲端同步：篩選、按讚、撰寫心得）
 // =========================================================
+async function loadStoriesFromCloud() {
+  isLoadingStories = true;
+  try {
+    const res = await fetch(`${STORIES_API_BASE}/api/stories`, { method: "GET" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.ok && Array.isArray(data.stories)) {
+      storiesData = data.stories;
+      localStorage.setItem("wanderlust_stories", JSON.stringify(storiesData));
+      renderStories();
+    }
+  } catch (err) {
+    console.warn("無法從雲端載入旅人牆，改用本機快取：", err);
+  } finally {
+    isLoadingStories = false;
+  }
+}
+
 function renderStories() {
   const gridEl = document.getElementById("storiesGrid");
   const filtered =
@@ -979,14 +1001,18 @@ document.getElementById("storyFilterTabs").addEventListener("click", (e) => {
   renderStories();
 });
 
-document.getElementById("storiesGrid").addEventListener("click", (e) => {
+document.getElementById("storiesGrid").addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-like-story]");
   if (!btn) return;
   const id = btn.dataset.likeStory;
   const story = storiesData.find((s) => s.id === id);
   if (!story) return;
 
-  if (likedStoryIds.includes(id)) {
+  const alreadyLiked = likedStoryIds.includes(id);
+  const action = alreadyLiked ? "unlike" : "like";
+
+  // 樂觀更新 UI
+  if (alreadyLiked) {
     likedStoryIds = likedStoryIds.filter((item) => item !== id);
     story.likes = Math.max(0, story.likes - 1);
   } else {
@@ -996,6 +1022,25 @@ document.getElementById("storiesGrid").addEventListener("click", (e) => {
   localStorage.setItem("wanderlust_stories", JSON.stringify(storiesData));
   localStorage.setItem("wanderlust_liked_stories", JSON.stringify(likedStoryIds));
   renderStories();
+
+  // 同步寫入 Cloudflare D1
+  try {
+    const res = await fetch(`${STORIES_API_BASE}/api/stories/${encodeURIComponent(id)}/like`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.ok && typeof data.likes === "number") {
+        story.likes = data.likes;
+        localStorage.setItem("wanderlust_stories", JSON.stringify(storiesData));
+        renderStories();
+      }
+    }
+  } catch (err) {
+    console.warn("雲端按讚同步失敗：", err);
+  }
 });
 
 document.getElementById("starPicker").addEventListener("click", (e) => {
@@ -1007,7 +1052,7 @@ document.getElementById("starPicker").addEventListener("click", (e) => {
   });
 });
 
-document.getElementById("storyForm").addEventListener("submit", (e) => {
+document.getElementById("storyForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const author = document.getElementById("storyAuthorInput").value.trim();
   const dest = document.getElementById("storyDestInput").value;
@@ -1015,24 +1060,41 @@ document.getElementById("storyForm").addEventListener("submit", (e) => {
   const quote = document.getElementById("storyQuoteInput").value.trim();
   if (!author || !trip || !quote) return;
 
-  const formattedQuote = quote.startsWith("「") ? quote : `「${quote}」`;
-  storiesData.unshift({
-    id: `st-${Date.now()}`,
-    dest,
-    author,
-    trip,
-    stars: selectedRating,
-    quote: formattedQuote,
-    likes: 1
-  });
-  localStorage.setItem("wanderlust_stories", JSON.stringify(storiesData));
-  activeStoryFilter = "all";
-  document.querySelectorAll("#storyFilterTabs .tab").forEach((t) => {
-    t.classList.toggle("active", t.dataset.storyDest === "all");
-  });
-  renderStories();
-  e.target.reset();
-  showToast("感謝分享！你的旅人筆記已發佈到牆上");
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const origText = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "雲端儲存中...";
+
+  try {
+    const res = await fetch(`${STORIES_API_BASE}/api/stories`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dest, author, trip, stars: selectedRating, quote })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+
+    storiesData.unshift(data.story);
+    likedStoryIds.push(data.story.id);
+    localStorage.setItem("wanderlust_stories", JSON.stringify(storiesData));
+    localStorage.setItem("wanderlust_liked_stories", JSON.stringify(likedStoryIds));
+
+    activeStoryFilter = "all";
+    document.querySelectorAll("#storyFilterTabs .tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.storyDest === "all");
+    });
+    renderStories();
+    e.target.reset();
+    showToast("☁️ 已儲存至雲端資料庫！你的旅人筆記已公開發佈");
+  } catch (err) {
+    console.error("發佈心得失敗：", err);
+    showToast("雲端儲存失敗，請稍後再試！");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = origText;
+  }
 });
 
 // =========================================================
@@ -1364,4 +1426,5 @@ renderQuiz();
 renderBuilder();
 updatePlanner();
 renderStories();
+loadStoriesFromCloud();
 renderPacking();
