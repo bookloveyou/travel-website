@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>漫旅時光 WANDERLUST — 精選深度旅遊與客製化行程</title>
+  <meta name="description" content="探索京都楓紅、聖托里尼夕陽、瑞士阿爾卑斯與台灣東北角秘境。漫旅時光為您打造專屬的深度旅遊體驗與互動行程預算規劃。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 導覽列 -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#destinations">精選目的地</a>
+        <a href="#planner">行程預算規劃</a>
+        <a href="#stories">旅人誌</a>
+        <a href="#contact">客製諮詢</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-icon" id="openSavedBtn" aria-label="開啟收藏清單">
+          <span>♡ 收藏</span>
+          <span class="badge" id="savedCount">0</span>
+        </button>
+        <button class="btn-primary btn-sm" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+          開始規劃
+        </button>
+        <button class="menu-toggle" id="menuToggle" aria-label="開啟選單">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero 區塊 -->
+  <section class="hero" id="top">
+    <div class="hero-bg">
+      <img src="images/hero-kyoto.svg" alt="京都古寺與楓紅夕陽" />
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="container hero-content">
+      <p class="eyebrow">CURATED SLOW TRAVEL · 2026 SEASON</p>
+      <h1>把時間留給風景，<br />遇見世界的另一種節奏。</h1>
+      <p class="hero-subtitle">
+        從京都古寺的暮色、愛琴海的白色懸崖，到阿爾卑斯的翠綠湖畔與台灣東北角的晨霧山城，為你精選不趕路的深度旅程。
+      </p>
+
+      <!-- 快速搜尋列 -->
+      <form class="search-bar" id="heroSearchForm">
+        <div class="search-field">
+          <label for="searchKeyword">想去哪裡？</label>
+          <input type="text" id="searchKeyword" placeholder="搜尋京都、瑞士、希臘、九份..." />
+        </div>
+        <div class="search-field">
+          <label for="searchRegion">旅遊區域</label>
+          <select id="searchRegion">
+            <option value="all">全部區域</option>
+            <option value="japan">日本關西</option>
+            <option value="europe">歐洲經典</option>
+            <option value="taiwan">台灣秘境</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="searchSeason">理想季節</label>
+          <select id="searchSeason">
+            <option value="all">不限季節</option>
+            <option value="春">春季賞花</option>
+            <option value="夏">夏季避暑</option>
+            <option value="秋">秋季楓紅</option>
+            <option value="冬">冬季雪景</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary search-submit">探索行程</button>
+      </form>
+
+      <div class="hero-stats">
+        <div><strong>120+</strong><span>私房路線</span></div>
+        <div><strong>4.9 ★</strong><span>旅人滿意度</span></div>
+        <div><strong>100%</strong><span>彈性客製</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 精選目的地 -->
+  <section class="section" id="destinations">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">FEATURED DESTINATIONS</p>
+          <h2>本季精選深度目的地</h2>
+        </div>
+        <div class="filter-tabs" id="filterTabs" role="tablist">
+          <button class="tab active" data-region="all">全部</button>
+          <button class="tab" data-region="japan">日本關西</button>
+          <button class="tab" data-region="europe">歐洲經典</button>
+          <button class="tab" data-region="taiwan">台灣秘境</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="destinationsGrid">
+        <!-- 由 app.js 動態渲染 -->
+      </div>
+      <p class="empty-state hidden" id="emptyState">找不到符合條件的目的地，試試切換其他條件或清除搜尋關鍵字。</p>
+    </div>
+  </section>
+
+  <!-- 互動行程預算規劃器 -->
+  <section class="section section-tinted" id="planner">
+    <div class="container">
+      <div class="planner-grid">
+        <div class="planner-intro">
+          <p class="section-kicker">INTERACTIVE TRIP PLANNER</p>
+          <h2>30 秒估算你的專屬旅程</h2>
+          <p class="muted">
+            選擇想去的地點、旅遊天數、同行人數與住宿風格，即時獲得透明預算參考與建議行程節奏。
+          </p>
+
+          <div class="planner-controls">
+            <div class="control-group">
+              <label for="planDest">目的地</label>
+              <select id="planDest">
+                <option value="kyoto">日本・京都古都楓紅漫遊</option>
+                <option value="santorini">希臘・聖托里尼藍白秘境</option>
+                <option value="swiss">瑞士・格林德瓦阿爾卑斯之夏</option>
+                <option value="taiwan">台灣・九份山城與東北角晨光</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="planDays">旅遊天數</label>
+                <strong id="planDaysValue">5 天</strong>
+              </div>
+              <input type="range" id="planDays" min="2" max="12" value="5" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="planGuests">同行人數</label>
+                <strong id="planGuestsValue">2 位旅人</strong>
+              </div>
+              <input type="range" id="planGuests" min="1" max="8" value="2" />
+            </div>
+
+            <div class="control-group">
+              <label>住宿等級</label>
+              <div class="tier-selector" id="tierSelector">
+                <button type="button" class="tier-btn" data-tier="standard">精選設計旅宿</button>
+                <button type="button" class="tier-btn active" data-tier="boutique">五星精品度假</button>
+                <button type="button" class="tier-btn" data-tier="luxury">頂級私人秘境</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="planner-card">
+          <div class="planner-card-header">
+            <span class="pill" id="planSummaryTag">五星精品度假</span>
+            <h3 id="planSummaryTitle">日本・京都古都楓紅漫遊</h3>
+            <p class="muted" id="planSummaryMeta">5 天 4 夜 · 2 位旅人</p>
+          </div>
+          <div class="price-display">
+            <span class="price-label">預估總預算（含機酒與在地體驗）</span>
+            <div class="price-amount" id="planTotalPrice">NT$ 118,000</div>
+            <span class="price-per" id="planPerPerson">平均每人約 NT$ 59,000</span>
+          </div>
+          <ul class="plan-highlights" id="planHighlights">
+            <!-- 由 app.js 更新 -->
+          </ul>
+          <button class="btn-primary btn-full" id="applyPlanToContactBtn">
+            帶入此方案預約客製諮詢 →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 旅人誌與評價 -->
+  <section class="section" id="stories">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">TRAVELER STORIES</p>
+          <h2>旅人的真實回饋與私房筆記</h2>
+        </div>
+      </div>
+
+      <div class="stories-grid">
+        <article class="story-card">
+          <div class="stars">★★★★★</div>
+          <p class="story-quote">「京都行程幫我們避開了清水寺人潮，清晨六點的嵐山竹林與懷石晚餐是這趟最難忘的回憶。」</p>
+          <div class="story-author">
+            <div class="avatar">林</div>
+            <div>
+              <strong>林怡君</strong>
+              <span>京都 6 日楓紅慢旅</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="story-card">
+          <div class="stars">★★★★★</div>
+          <p class="story-quote">「瑞士火車通行證與少女峰山腳木屋銜接得天衣無縫，每天拉開窗簾就是雪山與草地，完全不想回家。」</p>
+          <div class="story-author">
+            <div class="avatar">陳</div>
+            <div>
+              <strong>陳柏宇</strong>
+              <span>瑞士阿爾卑斯 8 日</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="story-card">
+          <div class="stars">★★★★★</div>
+          <p class="story-quote">「原來台灣東北角也能玩得這麼有質感！傍晚在九份茶樓看海景、隔天走鼻頭角稜線步道，節奏剛剛好。」</p>
+          <div class="story-author">
+            <div class="avatar">張</div>
+            <div>
+              <strong>張雅婷</strong>
+              <span>九份東北角 3 日秘境</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 客製化諮詢表單 -->
+  <section class="section section-dark" id="contact">
+    <div class="container contact-grid">
+      <div>
+        <p class="section-kicker light">TAILOR-MADE JOURNEY</p>
+        <h2>告訴我們你想出發的模樣</h2>
+        <p class="dark-muted">
+          留下您的聯絡方式與理想行程，我們的旅遊規劃師將於 24 小時內提供專屬路線提案與報價。
+        </p>
+        <div class="contact-perks">
+          <div>✦ 1 對 1 專屬旅遊顧問</div>
+          <div>✦ 全程透明報價、無隱藏消費</div>
+          <div>✦ 出發前 14 天免費彈性微調</div>
+        </div>
+      </div>
+
+      <form class="contact-form" id="contactForm">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="userName">您的姓名 *</label>
+            <input type="text" id="userName" required placeholder="例如：王小明" />
+          </div>
+          <div class="form-field">
+            <label for="userEmail">電子信箱 *</label>
+            <input type="email" id="userEmail" required placeholder="name@example.com" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="userDest">有興趣的目的地</label>
+            <input type="text" id="userDest" placeholder="例如：日本京都 / 瑞士格林德瓦" />
+          </div>
+          <div class="form-field">
+            <label for="userDate">預計出發月份</label>
+            <input type="month" id="userDate" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="userNote">補充需求或預算方案</label>
+          <textarea id="userNote" rows="3" placeholder="例如：喜歡攝影與在地美食、希望安排溫泉旅館..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary btn-full">送出行程諮詢</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 頁尾 -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
+      </div>
+      <p class="muted">© 2026 漫旅時光 Wanderlust Travel. Hosted on GitHub Pages.</p>
+    </div>
+  </footer>
+
+  <!-- 行程詳情 Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" aria-label="關閉視窗">✕</button>
+      <div class="modal-hero">
+        <img id="modalImg" src="" alt="" />
+        <span class="pill modal-badge" id="modalBadge"></span>
+      </div>
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <div>
+            <p class="modal-location" id="modalLocation"></p>
+            <h3 id="modalTitle"></h3>
+          </div>
+          <div class="modal-price" id="modalPrice"></div>
+        </div>
+        <p class="muted" id="modalDesc"></p>
+
+        <h4>精選每日行程亮點</h4>
+        <ol class="itinerary-list" id="modalItinerary"></ol>
+
+        <div class="modal-footer">
+          <button class="btn-outline" id="modalSaveBtn">♡ 加入收藏</button>
+          <button class="btn-primary" id="modalPlanBtn">用規劃器估算預算</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 收藏清單側邊抽屜 -->
+  <div class="drawer-backdrop hidden" id="savedDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3>我的收藏行程</h3>
+        <button class="modal-close static" id="closeDrawerBtn" aria-label="關閉收藏清單">✕</button>
+      </div>
+      <div class="drawer-body" id="savedList"></div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
