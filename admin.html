@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223-12" />
+  <link rel="stylesheet" href="styles.css?v=20261223-13" />
 </head>
 <body class="subpage">
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -133,9 +133,17 @@
                 <label for="destFlightCost">每人機票預算 (NT$)</label>
                 <input type="number" id="destFlightCost" value="14000" min="0" />
               </div>
-              <div class="form-field">
-                <label for="destImage">圖片路徑或網址 *</label>
-                <input type="text" id="destImage" placeholder="images/hero-kyoto.jpg 或 https://..." required />
+              <div class="form-field dest-image-field">
+                <label for="destImage">目的地圖片（可上傳檔案或貼網址）*</label>
+                <div class="upload-row">
+                  <input type="text" id="destImage" placeholder="images/hero-kyoto.jpg 或 https://..." required />
+                  <label class="btn-outline btn-xs upload-trigger" for="destImageFile">📁 上傳圖片</label>
+                  <input type="file" id="destImageFile" accept="image/*" class="hidden" />
+                </div>
+                <div class="upload-preview-wrap hidden" id="destImagePreviewWrap">
+                  <img id="destImagePreview" src="" alt="圖片預覽" />
+                  <span class="muted" id="destImageInfo"></span>
+                </div>
               </div>
               <div class="form-field">
                 <label for="destTags">特色標籤（逗號分隔）</label>
@@ -261,7 +269,7 @@
 
   <div class="toast hidden" id="toast"></div>
 
-  <script src="auth.js?v=20261223-12"></script>
-  <script src="admin.js?v=20261223-12"></script>
+  <script src="auth.js?v=20261223-13"></script>
+  <script src="admin.js?v=20261223-13"></script>
 </body>
 </html>

@@ -134,6 +134,72 @@
       .join("");
   }
 
+  function updateImagePreview(src, infoText = "") {
+    const wrap = document.getElementById("destImagePreviewWrap");
+    const img = document.getElementById("destImagePreview");
+    const info = document.getElementById("destImageInfo");
+    if (!wrap || !img) return;
+    if (src) {
+      img.src = src;
+      info.textContent = infoText || (src.startsWith("data:") ? "已載入上傳圖片（準備儲存至雲端）" : src);
+      wrap.classList.remove("hidden");
+    } else {
+      img.src = "";
+      info.textContent = "";
+      wrap.classList.add("hidden");
+    }
+  }
+
+  function compressImageToDataUrl(file, maxWidth = 1200, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("讀取圖片檔案失敗"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("不支援的圖片格式"));
+        img.onload = () => {
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve({ dataUrl, w, h, kb: Math.round((dataUrl.length * 3) / 4 / 1024) });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById("destImageFile")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      showToast("正在壓縮並準備圖片...");
+      const { dataUrl, w, h, kb } = await compressImageToDataUrl(file);
+      if (dataUrl.length > 780000) {
+        throw new Error("圖片壓縮後仍過大，請選擇較小的圖片");
+      }
+      document.getElementById("destImage").value = dataUrl;
+      updateImagePreview(dataUrl, `已上傳：${file.name}（${w}×${h}，約 ${kb} KB）`);
+      showToast(`圖片已就緒（約 ${kb} KB），按下儲存即可同步至雲端！`);
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("destImage")?.addEventListener("input", (e) => {
+    updateImagePreview(e.target.value.trim());
+  });
+
   function resetDestForm() {
     const form = document.getElementById("adminDestForm");
     if (!form) return;
@@ -141,6 +207,7 @@
     document.getElementById("destEditModeId").value = "";
     const idInput = document.getElementById("destId");
     idInput.disabled = false;
+    updateImagePreview("");
     document.getElementById("destSubmitBtn").textContent = "＋ 新增目的地至雲端";
     document.getElementById("destFormModeHint").textContent = "目前為「新增模式」，點擊下方列表的「編輯」可修改既有目的地。";
   }
@@ -160,6 +227,7 @@
     document.getElementById("destBaseDaily").value = dest.baseDailyPerPerson ?? 8500;
     document.getElementById("destFlightCost").value = dest.flightPerPerson ?? 14000;
     document.getElementById("destImage").value = dest.image || "";
+    updateImagePreview(dest.image || "");
     document.getElementById("destTags").value = (dest.tags || []).join(", ");
     document.getElementById("destDescription").value = dest.description || "";
     document.getElementById("destItinerary").value = (dest.itinerary || []).join("\n");

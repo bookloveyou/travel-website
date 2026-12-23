@@ -275,11 +275,9 @@
     if (!slot) return;
     const isLoggedIn = Boolean(getToken() && currentUser && currentUser.id);
     const role = currentUser?.role || "guest";
-    const roleClass = `role-badge role-${role}`;
 
     if (!isLoggedIn) {
       slot.innerHTML = `
-        <span class="${roleClass}" title="目前為訪客身分">Guest</span>
         <button type="button" class="btn-icon" id="openAuthBtn">👤 登入 / 註冊</button>
       `;
       document.getElementById("openAuthBtn").addEventListener("click", () => openAuthModal("login"));
@@ -290,8 +288,7 @@
           : "";
       slot.innerHTML = `
         ${adminLink}
-        <span class="${roleClass}" title="角色：${ROLE_LABELS[role] || role}">${currentUser.display_name} · ${role === "admin" ? "管理者" : role === "member" ? "成員" : "訪客"}</span>
-        <button type="button" class="btn-icon" id="logoutAuthBtn" title="登出">登出</button>
+        <button type="button" class="btn-icon" id="logoutAuthBtn" title="目前登入：${currentUser.display_name}（點擊登出）">登出</button>
       `;
       document.getElementById("logoutAuthBtn").addEventListener("click", logout);
     }
