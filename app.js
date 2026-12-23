@@ -14,7 +14,7 @@ const DESTINATIONS = [
     baseDailyPerPerson: 9500,
     flightPerPerson: 14500,
     priceLabel: "NT$ 48,500 起",
-    image: "images/hero-kyoto.webp",
+    image: "images/hero-kyoto.jpg",
     tags: ["古寺茶道", "溫泉旅宿", "京懷石"],
     description:
       "避開白天觀光人潮，清晨漫步嵐山竹林與東山石板小徑，入住百年町家改建的精品旅宿，在茶香與紅葉間感受千年古都的靜謐。",
@@ -41,7 +41,7 @@ const DESTINATIONS = [
     baseDailyPerPerson: 13500,
     flightPerPerson: 36000,
     priceLabel: "NT$ 98,000 起",
-    image: "images/dest-santorini.svg",
+    image: "images/dest-santorini.jpg",
     tags: ["洞穴海景房", "夕陽帆船", "火山酒莊"],
     description:
       "入住伊亞懸崖上的純白洞穴套房，推開窗即是湛藍愛琴海。安排私人雙體帆船出海、火山岩酒莊品酒，把世界最美的日落收進眼底。",
@@ -68,7 +68,7 @@ const DESTINATIONS = [
     baseDailyPerPerson: 15000,
     flightPerPerson: 38000,
     priceLabel: "NT$ 112,000 起",
-    image: "images/dest-swiss.svg",
+    image: "images/dest-swiss.jpg",
     tags: ["景觀火車", "高山湖健行", "山谷木屋"],
     description:
       "搭乘瑞士全景觀列車穿梭於雪白冰川與翡翠湖泊之間，入住格林德瓦艾格峰正對面的景觀木屋，以最從容的步伐走進明信片般的仙境。",
@@ -95,7 +95,7 @@ const DESTINATIONS = [
     baseDailyPerPerson: 5200,
     flightPerPerson: 0,
     priceLabel: "NT$ 10,800 起",
-    image: "images/dest-taiwan.svg",
+    image: "images/dest-taiwan.jpg",
     tags: ["山海民宿", "茶樓夕陽", "秘境步道"],
     description:
       "不需要請長假也能徹底放鬆。傍晚在九份老茶樓遠眺基隆嶼燈火，隔日清晨走訪鼻頭角稜線與陰陽海，重新愛上台灣山海交會的溫度。",
