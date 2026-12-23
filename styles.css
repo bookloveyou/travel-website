@@ -2361,3 +2361,40 @@ a {
     font-size: 1.65rem;
   }
 }
+
+/* 後台目的地管理表單 */
+.admin-dest-form {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+
+.dest-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem 1rem;
+}
+
+.admin-dest-form select {
+  width: 100%;
+  padding: 0.72rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.94rem;
+}
+
+@media (max-width: 960px) {
+  .dest-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dest-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

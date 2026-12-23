@@ -54,6 +54,8 @@
     return data;
   }
 
+  let cachedDestinations = [];
+
   async function loadAdminData() {
     const me = window.WanderlustAuth.getUser();
     const isAdmin = window.WanderlustAuth.isLoggedIn() && me?.role === "admin";
@@ -68,25 +70,174 @@
     }
 
     try {
-      const [overviewRes, usersRes, storiesRes] = await Promise.all([
+      const [overviewRes, destsRes, usersRes, storiesRes] = await Promise.all([
         apiFetch("/api/admin/overview"),
+        apiFetch("/api/destinations"),
         apiFetch("/api/admin/users"),
         apiFetch("/api/stories"),
       ]);
 
       const s = overviewRes.stats || {};
+      document.getElementById("admTotalDests").textContent = s.total_destinations ?? (destsRes.destinations?.length || 0);
       document.getElementById("admTotalUsers").textContent = s.total_users ?? 0;
       document.getElementById("admAdminCount").textContent = s.admin_count ?? 0;
       document.getElementById("admMemberCount").textContent = s.member_count ?? 0;
-      document.getElementById("admGuestCount").textContent = s.guest_count ?? 0;
       document.getElementById("admTotalStories").textContent = s.total_stories ?? 0;
 
+      cachedDestinations = destsRes.destinations || [];
+      renderDestinationsTable(cachedDestinations);
       renderUsersTable(usersRes.users || [], me.id);
       renderStoriesTable(storiesRes.stories || []);
     } catch (err) {
       showToast(`載入後台資料失敗：${err.message}`);
     }
   }
+
+  function renderDestinationsTable(dests) {
+    const tbody = document.getElementById("adminDestsTbody");
+    if (!tbody) return;
+    if (dests.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="muted">目前沒有精選目的地</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = dests
+      .map(
+        (d) => `
+        <tr>
+          <td>
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <img src="${escapeHTML(d.image)}" alt="${escapeHTML(d.title)}" style="width:68px; height:44px; object-fit:cover; border-radius:8px; flex-shrink:0;" />
+              <div>
+                <strong>${escapeHTML(d.title)}</strong>
+                <div class="muted" style="font-size:0.78rem;">ID: ${escapeHTML(d.id)}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div>${escapeHTML(d.location)}</div>
+            <span class="tag">${escapeHTML(d.regionLabel)} (${escapeHTML(d.region)})</span>
+          </td>
+          <td>
+            <strong>${escapeHTML(d.priceLabel)}</strong>
+            <div class="muted" style="font-size:0.78rem;">${escapeHTML(d.duration)}</div>
+          </td>
+          <td>${(d.tags || []).map((t) => `<span class="tag">#${escapeHTML(t)}</span>`).join(" ")}</td>
+          <td>
+            <div class="admin-row-actions">
+              <button type="button" class="btn-outline btn-xs" data-edit-dest="${escapeHTML(d.id)}">編輯</button>
+              <button type="button" class="btn-danger btn-xs" data-delete-dest="${escapeHTML(d.id)}">刪除</button>
+            </div>
+          </td>
+        </tr>
+      `
+      )
+      .join("");
+  }
+
+  function resetDestForm() {
+    const form = document.getElementById("adminDestForm");
+    if (!form) return;
+    form.reset();
+    document.getElementById("destEditModeId").value = "";
+    const idInput = document.getElementById("destId");
+    idInput.disabled = false;
+    document.getElementById("destSubmitBtn").textContent = "＋ 新增目的地至雲端";
+    document.getElementById("destFormModeHint").textContent = "目前為「新增模式」，點擊下方列表的「編輯」可修改既有目的地。";
+  }
+
+  function fillDestFormForEdit(dest) {
+    document.getElementById("destEditModeId").value = dest.id;
+    const idInput = document.getElementById("destId");
+    idInput.value = dest.id;
+    idInput.disabled = true;
+    document.getElementById("destRegion").value = ["japan", "europe", "taiwan", "other"].includes(dest.region) ? dest.region : "other";
+    document.getElementById("destRegionLabel").value = dest.regionLabel || "";
+    document.getElementById("destLocation").value = dest.location || "";
+    document.getElementById("destTitle").value = dest.title || "";
+    document.getElementById("destPriceLabel").value = dest.priceLabel || "";
+    document.getElementById("destDuration").value = dest.duration || "";
+    document.getElementById("destSeasonText").value = dest.seasonText || "";
+    document.getElementById("destBaseDaily").value = dest.baseDailyPerPerson ?? 8500;
+    document.getElementById("destFlightCost").value = dest.flightPerPerson ?? 14000;
+    document.getElementById("destImage").value = dest.image || "";
+    document.getElementById("destTags").value = (dest.tags || []).join(", ");
+    document.getElementById("destDescription").value = dest.description || "";
+    document.getElementById("destItinerary").value = (dest.itinerary || []).join("\n");
+
+    document.getElementById("destSubmitBtn").textContent = `💾 儲存「${dest.title}」修改`;
+    document.getElementById("destFormModeHint").textContent = `正在編輯目的地 ID：${dest.id}（儲存後前台將即時同步更新）`;
+    document.getElementById("adminDestSection").scrollIntoView({ behavior: "smooth" });
+  }
+
+  document.getElementById("destResetFormBtn")?.addEventListener("click", resetDestForm);
+
+  document.getElementById("adminDestForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById("destEditModeId").value.trim();
+    const btn = document.getElementById("destSubmitBtn");
+    btn.disabled = true;
+
+    const payload = {
+      id: document.getElementById("destId").value.trim(),
+      region: document.getElementById("destRegion").value,
+      regionLabel: document.getElementById("destRegionLabel").value.trim(),
+      location: document.getElementById("destLocation").value.trim(),
+      title: document.getElementById("destTitle").value.trim(),
+      priceLabel: document.getElementById("destPriceLabel").value.trim(),
+      duration: document.getElementById("destDuration").value.trim() || "建議 5 天",
+      seasonText: document.getElementById("destSeasonText").value.trim() || "四季皆宜",
+      baseDailyPerPerson: Number(document.getElementById("destBaseDaily").value) || 8500,
+      flightPerPerson: Number(document.getElementById("destFlightCost").value) || 0,
+      image: document.getElementById("destImage").value.trim(),
+      tags: document.getElementById("destTags").value.trim(),
+      description: document.getElementById("destDescription").value.trim(),
+      itinerary: document.getElementById("destItinerary").value.trim(),
+    };
+
+    try {
+      if (editId) {
+        await apiFetch(`/api/admin/destinations/${encodeURIComponent(editId)}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        });
+        showToast(`☁️ 已更新目的地「${payload.title}」！`);
+      } else {
+        await apiFetch("/api/admin/destinations", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        showToast(`☁️ 已新增目的地「${payload.title}」至雲端！`);
+      }
+      resetDestForm();
+      loadAdminData();
+    } catch (err) {
+      showToast(`儲存失敗：${err.message}`);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById("adminDestsTbody")?.addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit-dest]");
+    if (editBtn) {
+      const target = cachedDestinations.find((d) => d.id === editBtn.dataset.editDest);
+      if (target) fillDestFormForEdit(target);
+      return;
+    }
+    const delBtn = e.target.closest("[data-delete-dest]");
+    if (delBtn) {
+      if (!confirm("確定要從雲端資料庫刪除此精選目的地嗎？")) return;
+      try {
+        await apiFetch(`/api/admin/destinations/${encodeURIComponent(delBtn.dataset.deleteDest)}`, {
+          method: "DELETE",
+        });
+        showToast("已刪除該目的地");
+        loadAdminData();
+      } catch (err) {
+        showToast(`刪除失敗：${err.message}`);
+      }
+    }
+  });
 
   function renderUsersTable(users, currentUserId) {
     const tbody = document.getElementById("adminUsersTbody");

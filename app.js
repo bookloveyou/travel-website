@@ -1,4 +1,6 @@
-const DESTINATIONS = [
+const DESTINATIONS_API_BASE = "https://travel-website-api.sean-ai-0857.workers.dev";
+
+const DEFAULT_DESTINATIONS = [
   {
     id: "kyoto",
     region: "japan",
@@ -108,6 +110,7 @@ const DESTINATIONS = [
   }
 ];
 
+let DESTINATIONS = JSON.parse(localStorage.getItem("wanderlust_destinations") || "null") || DEFAULT_DESTINATIONS;
 const TIER_CONFIG = {
   standard: {
     label: "精選設計旅宿",
@@ -1242,13 +1245,63 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
 });
 
 // =========================================================
+// 從 Cloudflare D1 動態載入精選目的地並同步下拉選單
+// =========================================================
+function syncDestinationSelects() {
+  const planSel = document.getElementById("planDest");
+  const builderSel = document.getElementById("builderDestSelect");
+  const prevPlan = planSel?.value;
+  const prevBuilder = builderSel?.value;
+
+  const optsHtml = DESTINATIONS.map(
+    (d) => `<option value="${escapeHTML(d.id)}">${escapeHTML(d.location.split("・")[0])}・${escapeHTML(d.title)}</option>`
+  ).join("");
+
+  if (planSel) {
+    planSel.innerHTML = optsHtml;
+    if (DESTINATIONS.some((d) => d.id === prevPlan)) planSel.value = prevPlan;
+  }
+  if (builderSel) {
+    builderSel.innerHTML = optsHtml;
+    if (DESTINATIONS.some((d) => d.id === prevBuilder)) {
+      builderSel.value = prevBuilder;
+    } else if (DESTINATIONS[0]) {
+      activeBuilderDest = DESTINATIONS[0].id;
+      builderSel.value = activeBuilderDest;
+    }
+  }
+}
+
+async function loadDestinationsFromCloud() {
+  try {
+    const res = await fetch(`${DESTINATIONS_API_BASE}/api/destinations`, { method: "GET" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.ok && Array.isArray(data.destinations) && data.destinations.length > 0) {
+      DESTINATIONS = data.destinations;
+      localStorage.setItem("wanderlust_destinations", JSON.stringify(DESTINATIONS));
+      syncDestinationSelects();
+      renderDestinations();
+      renderSavedDrawer();
+      renderMapInfo(DESTINATIONS.some((d) => d.id === activeMapId) ? activeMapId : DESTINATIONS[0].id);
+      updatePlanner();
+      renderBuilder();
+    }
+  } catch (err) {
+    console.warn("無法從雲端載入精選目的地，使用本機快取：", err);
+  }
+}
+
+// =========================================================
 // 初始化
 // =========================================================
 initTheme();
 initScrollEffects();
-renderMapInfo("kyoto");
+syncDestinationSelects();
+renderMapInfo(DESTINATIONS[0]?.id || "kyoto");
 updateSavedUI();
 renderQuiz();
 renderBuilder();
 updatePlanner();
 renderPacking();
+loadDestinationsFromCloud();

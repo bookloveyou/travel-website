@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223-11" />
+  <link rel="stylesheet" href="styles.css?v=20261223-12" />
 </head>
 <body class="subpage">
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -61,10 +61,10 @@
           集中管理全站會員帳號、指派三種角色權限（Guest / 成員 / 管理者）、啟用或停用帳號，並審核旅人互動牆留言。
         </p>
         <div class="stories-stats-bar">
+          <div class="stat-pill"><strong id="admTotalDests">-</strong><span>精選目的地</span></div>
           <div class="stat-pill"><strong id="admTotalUsers">-</strong><span>總會員數</span></div>
           <div class="stat-pill"><strong id="admAdminCount">-</strong><span>管理者</span></div>
           <div class="stat-pill"><strong id="admMemberCount">-</strong><span>成員</span></div>
-          <div class="stat-pill"><strong id="admGuestCount">-</strong><span>訪客帳號</span></div>
           <div class="stat-pill"><strong id="admTotalStories">-</strong><span>則旅人心得</span></div>
         </div>
       </div>
@@ -72,6 +72,108 @@
 
     <main class="section">
       <div class="container admin-stack">
+        <!-- 區塊 0：精選目的地管理（Cloudflare D1） -->
+        <section class="admin-panel" id="adminDestSection">
+          <div class="section-header" style="margin-bottom: 1.25rem;">
+            <div>
+              <p class="section-kicker">DESTINATIONS CMS · ☁️ CLOUDFLARE D1</p>
+              <h2>精選目的地管理</h2>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="btn-outline btn-sm" id="destResetFormBtn">＋ 切換為新增模式</button>
+              <a href="index.html#destinations" class="btn-outline btn-sm">前往前台檢視 →</a>
+            </div>
+          </div>
+
+          <form class="admin-dest-form" id="adminDestForm">
+            <input type="hidden" id="destEditModeId" value="" />
+            <div class="dest-form-grid">
+              <div class="form-field">
+                <label for="destId">目的地代碼（英文 ID）*</label>
+                <input type="text" id="destId" placeholder="例如：okinawa" required />
+              </div>
+              <div class="form-field">
+                <label for="destRegion">區域分類 *</label>
+                <select id="destRegion">
+                  <option value="japan">日本關西 / 日本 (japan)</option>
+                  <option value="europe">歐洲經典 (europe)</option>
+                  <option value="taiwan">台灣秘境 (taiwan)</option>
+                  <option value="other">其他精選 (other)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="destRegionLabel">區域顯示標籤 *</label>
+                <input type="text" id="destRegionLabel" placeholder="例如：日本海島" required />
+              </div>
+              <div class="form-field">
+                <label for="destLocation">國家與地點 *</label>
+                <input type="text" id="destLocation" placeholder="例如：日本・沖繩 & 石垣島" required />
+              </div>
+              <div class="form-field">
+                <label for="destTitle">行程標題 *</label>
+                <input type="text" id="destTitle" placeholder="例如：沖繩翡翠海灣慢活假期" required />
+              </div>
+              <div class="form-field">
+                <label for="destPriceLabel">參考起價文字 *</label>
+                <input type="text" id="destPriceLabel" placeholder="例如：NT$ 32,800 起" required />
+              </div>
+              <div class="form-field">
+                <label for="destDuration">建議天數</label>
+                <input type="text" id="destDuration" placeholder="例如：建議 4–5 天" />
+              </div>
+              <div class="form-field">
+                <label for="destSeasonText">最佳季節說明</label>
+                <input type="text" id="destSeasonText" placeholder="例如：4–10 月最佳" />
+              </div>
+              <div class="form-field">
+                <label for="destBaseDaily">每人每日預算 (NT$)</label>
+                <input type="number" id="destBaseDaily" value="8500" min="0" />
+              </div>
+              <div class="form-field">
+                <label for="destFlightCost">每人機票預算 (NT$)</label>
+                <input type="number" id="destFlightCost" value="14000" min="0" />
+              </div>
+              <div class="form-field">
+                <label for="destImage">圖片路徑或網址 *</label>
+                <input type="text" id="destImage" placeholder="images/hero-kyoto.jpg 或 https://..." required />
+              </div>
+              <div class="form-field">
+                <label for="destTags">特色標籤（逗號分隔）</label>
+                <input type="text" id="destTags" placeholder="例如：海景度假村, 浮潛, 古宇利島" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="destDescription">目的地簡介 *</label>
+              <textarea id="destDescription" rows="2" placeholder="輸入吸引旅人的目的地介紹..." required></textarea>
+            </div>
+            <div class="form-field">
+              <label for="destItinerary">每日行程亮點（每行代表一天）</label>
+              <textarea id="destItinerary" rows="3" placeholder="Day 1：抵達那霸機場 → 美國村夕陽晚餐&#10;Day 2：古宇利大橋 → 美麗海水族館"></textarea>
+            </div>
+            <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap;">
+              <button type="submit" class="btn-primary btn-sm" id="destSubmitBtn">＋ 新增目的地至雲端</button>
+              <span class="muted" id="destFormModeHint" style="font-size:0.84rem;">目前為「新增模式」，點擊下方列表的「編輯」可修改既有目的地。</span>
+            </div>
+          </form>
+
+          <div class="admin-table-wrap" style="margin-top: 1.5rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>縮圖 / 標題</th>
+                  <th>地點與區域</th>
+                  <th>參考價格 / 天數</th>
+                  <th>特色標籤</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminDestsTbody">
+                <tr><td colspan="5" class="muted">載入中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <!-- 區塊 1：使用者管理 -->
         <section class="admin-panel">
           <div class="section-header" style="margin-bottom: 1.25rem;">
@@ -159,7 +261,7 @@
 
   <div class="toast hidden" id="toast"></div>
 
-  <script src="auth.js?v=20261223-7"></script>
-  <script src="admin.js?v=20261223-7"></script>
+  <script src="auth.js?v=20261223-12"></script>
+  <script src="admin.js?v=20261223-12"></script>
 </body>
 </html>
