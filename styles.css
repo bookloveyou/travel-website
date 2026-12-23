@@ -2262,3 +2262,97 @@ a {
     display: none;
   }
 }
+
+/* 導覽列單行不換行優化 */
+.navbar .container {
+  width: min(1280px, 96%);
+}
+
+.nav-inner {
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+}
+
+.brand {
+  font-size: 1.02rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-links {
+  gap: 1.05rem;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.nav-links a {
+  white-space: nowrap;
+}
+
+.nav-actions {
+  gap: 0.45rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.navbar .btn-icon,
+.navbar .btn-outline.btn-sm,
+.navbar .btn-primary.btn-sm {
+  padding: 0.36rem 0.72rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-auth-slot {
+  gap: 0.4rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.role-badge {
+  font-size: 0.74rem;
+  padding: 0.22rem 0.55rem;
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-admin-link {
+  padding: 0.34rem 0.7rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1200px) {
+  .brand-text small {
+    display: none;
+  }
+  .nav-links {
+    gap: 0.8rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 1040px) {
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    color: var(--ink);
+    flex-direction: column;
+    padding: 1.25rem 1.5rem;
+    gap: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .nav-links.open {
+    display: flex;
+  }
+  .menu-toggle {
+    display: block;
+  }
+}
