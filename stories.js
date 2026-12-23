@@ -214,9 +214,39 @@ document.getElementById("starPicker").addEventListener("click", (e) => {
   });
 });
 
+// 依登入角色切換撰寫權限（member / admin 可發佈，guest 僅可瀏覽）
+function syncStoryComposePermission() {
+  const auth = window.WanderlustAuth;
+  const canPost = auth && auth.isLoggedIn() && auth.hasRole("member", "admin");
+  const notice = document.getElementById("storyGuestNotice");
+  const form = document.getElementById("storyForm");
+  if (notice) notice.classList.toggle("hidden", canPost);
+  if (form) form.classList.toggle("hidden", !canPost);
+
+  if (canPost) {
+    const authorInput = document.getElementById("storyAuthorInput");
+    const u = auth.getUser();
+    if (authorInput && !authorInput.value && u?.display_name) {
+      authorInput.value = u.display_name;
+    }
+  }
+}
+
+document.getElementById("storyLoginPromptBtn")?.addEventListener("click", () => {
+  window.WanderlustAuth?.openAuthModal("login");
+});
+
+window.addEventListener("wanderlust:authchange", syncStoryComposePermission);
+
 // 發佈心得寫入 Cloudflare D1
 document.getElementById("storyForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!window.WanderlustAuth?.hasRole("member", "admin")) {
+    window.WanderlustAuth?.openAuthModal("login");
+    showToast("請先登入成員或管理者帳號再發佈心得！");
+    return;
+  }
+
   const author = document.getElementById("storyAuthorInput").value.trim();
   const dest = document.getElementById("storyDestInput").value;
   const trip = document.getElementById("storyTripInput").value.trim();
@@ -231,7 +261,10 @@ document.getElementById("storyForm").addEventListener("submit", async (e) => {
   try {
     const res = await fetch(`${STORIES_API_BASE}/api/stories`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(window.WanderlustAuth?.authHeaders() || {})
+      },
       body: JSON.stringify({ dest, author, trip, stars: selectedRating, quote })
     });
     const data = await res.json();
@@ -262,5 +295,6 @@ document.getElementById("storyForm").addEventListener("submit", async (e) => {
 
 // Init
 initTheme();
+syncStoryComposePermission();
 renderStories();
 loadStoriesFromCloud();

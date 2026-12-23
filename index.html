@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223-6" />
+  <link rel="stylesheet" href="styles.css?v=20261223-7" />
 </head>
 <body>
   <!-- 捲動閱讀進度條 -->
@@ -34,12 +34,10 @@
         <button class="btn-icon" id="themeToggleBtn" aria-label="切換深色或淺色主題" title="切換主題">
           <span id="themeIcon">🌙</span>
         </button>
+        <div class="nav-auth-slot" id="navAuthSlot"></div>
         <button class="btn-icon" id="openSavedBtn" aria-label="開啟收藏清單">
           <span>♡ 收藏</span>
           <span class="badge" id="savedCount">0</span>
-        </button>
-        <button class="btn-primary btn-sm" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
-          開始規劃
         </button>
         <button class="menu-toggle" id="menuToggle" aria-label="開啟選單">☰</button>
       </div>
@@ -566,6 +564,7 @@
   <!-- Toast 通知 -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="app.js?v=20261223-6"></script>
+  <script src="auth.js?v=20261223-7"></script>
+  <script src="app.js?v=20261223-7"></script>
 </body>
 </html>

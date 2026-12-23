@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223-6" />
+  <link rel="stylesheet" href="styles.css?v=20261223-7" />
 </head>
 <body class="subpage">
   <!-- 捲動閱讀進度條 -->
@@ -34,7 +34,8 @@
         <button class="btn-icon" id="themeToggleBtn" aria-label="切換深色或淺色主題" title="切換主題">
           <span id="themeIcon">🌙</span>
         </button>
-        <a href="index.html" class="btn-primary btn-sm">← 回到主頁</a>
+        <div class="nav-auth-slot" id="navAuthSlot"></div>
+        <a href="index.html" class="btn-outline btn-sm">← 主頁</a>
         <button class="menu-toggle" id="menuToggle" aria-label="開啟選單">☰</button>
       </div>
     </div>
@@ -86,8 +87,19 @@
         <p class="muted" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">正在從 Cloudflare D1 載入雲端旅人筆記...</p>
       </div>
 
-      <!-- 撰寫心得互動表單 -->
-      <form class="story-compose-card" id="storyForm">
+      <!-- 訪客權限提示（Guest 顯示） -->
+      <div class="story-guest-notice" id="storyGuestNotice">
+        <div>
+          <strong>🔒 目前為訪客（Guest）瀏覽模式</strong>
+          <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.88rem;">
+            登入「成員」或「管理者」帳號後，即可在此發佈旅人筆記並即時儲存至 Cloudflare D1 雲端資料庫！
+          </p>
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="storyLoginPromptBtn">👤 登入 / 註冊成員</button>
+      </div>
+
+      <!-- 撰寫心得互動表單（僅 member / admin 顯示） -->
+      <form class="story-compose-card hidden" id="storyForm">
         <div class="compose-header">
           <div>
             <h3>✍️ 分享你的旅人筆記</h3>
@@ -133,6 +145,7 @@
   <!-- Toast 通知 -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="stories.js?v=20261223-6"></script>
+  <script src="auth.js?v=20261223-7"></script>
+  <script src="stories.js?v=20261223-7"></script>
 </body>
 </html>

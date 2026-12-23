@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理者後台 — 漫旅時光 WANDERLUST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261223-7" />
+</head>
+<body class="subpage">
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 導覽列 -->
+  <header class="navbar scrolled" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">漫旅時光 <small>ADMIN</small></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">網站主頁</a>
+        <a href="stories.html">旅人互動牆</a>
+        <a href="admin.html" class="nav-active">⚙ 後台管理</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-icon" id="themeToggleBtn" aria-label="切換深色或淺色主題" title="切換主題">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <div class="nav-auth-slot" id="navAuthSlot"></div>
+        <button class="menu-toggle" id="menuToggle" aria-label="開啟選單">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 權限擋板（非管理者顯示） -->
+  <section class="subpage-hero" id="adminGate">
+    <div class="container">
+      <div class="admin-gate-card">
+        <p class="section-kicker">ADMIN ACCESS ONLY</p>
+        <h1>🔒 僅限管理者存取後台</h1>
+        <p class="muted" id="adminGateMsg">
+          您目前為訪客（Guest）或一般成員（Member），請先登入管理者帳號（admin）以使用使用者管理與內容審核功能。
+        </p>
+        <div class="map-info-actions" style="margin-top: 1.25rem;">
+          <button type="button" class="btn-primary" id="gateLoginBtn">登入管理者帳號</button>
+          <a href="index.html" class="btn-outline">← 返回主頁</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 管理者後台主畫面 -->
+  <div id="adminDashboard" class="hidden">
+    <section class="subpage-hero">
+      <div class="container">
+        <p class="section-kicker">ADMINISTRATION CONSOLE · ☁️ CLOUDFLARE D1</p>
+        <h1>系統後台與使用者管理</h1>
+        <p class="muted subpage-subtitle">
+          集中管理全站會員帳號、指派三種角色權限（Guest / 成員 / 管理者）、啟用或停用帳號，並審核旅人互動牆留言。
+        </p>
+        <div class="stories-stats-bar">
+          <div class="stat-pill"><strong id="admTotalUsers">-</strong><span>總會員數</span></div>
+          <div class="stat-pill"><strong id="admAdminCount">-</strong><span>管理者</span></div>
+          <div class="stat-pill"><strong id="admMemberCount">-</strong><span>成員</span></div>
+          <div class="stat-pill"><strong id="admGuestCount">-</strong><span>訪客帳號</span></div>
+          <div class="stat-pill"><strong id="admTotalStories">-</strong><span>則旅人心得</span></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="section">
+      <div class="container admin-stack">
+        <!-- 區塊 1：使用者管理 -->
+        <section class="admin-panel">
+          <div class="section-header" style="margin-bottom: 1.25rem;">
+            <div>
+              <p class="section-kicker">USER MANAGEMENT</p>
+              <h2>使用者與角色管理</h2>
+            </div>
+            <button type="button" class="btn-outline btn-sm" id="refreshAdminBtn">↻ 重新整理資料</button>
+          </div>
+
+          <!-- 新增使用者表單 -->
+          <form class="admin-add-user-form" id="adminAddUserForm">
+            <input type="text" id="admNewUsername" placeholder="帳號（3-24 英數）" required minlength="3" maxlength="24" />
+            <input type="text" id="admNewName" placeholder="顯示暱稱" required maxlength="30" />
+            <input type="email" id="admNewEmail" placeholder="電子信箱" required />
+            <input type="password" id="admNewPassword" placeholder="初始密碼（至少 6 碼）" required minlength="6" />
+            <select id="admNewRole" aria-label="角色">
+              <option value="member">成員 (member)</option>
+              <option value="guest">訪客 (guest)</option>
+              <option value="admin">管理者 (admin)</option>
+            </select>
+            <button type="submit" class="btn-primary btn-sm">＋ 新增帳號</button>
+          </form>
+
+          <!-- 使用者列表表格 -->
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>帳號 / 暱稱</th>
+                  <th>電子信箱</th>
+                  <th>角色權限</th>
+                  <th>帳號狀態</th>
+                  <th>建立時間</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTbody">
+                <tr><td colspan="6" class="muted">載入中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 區塊 2：旅人互動牆內容管理 -->
+        <section class="admin-panel">
+          <div class="section-header" style="margin-bottom: 1.25rem;">
+            <div>
+              <p class="section-kicker">CONTENT MODERATION</p>
+              <h2>旅人互動牆留言管理</h2>
+            </div>
+            <a href="stories.html" class="btn-outline btn-sm">前往前台檢視 →</a>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>作者 / 行程</th>
+                  <th>目的地</th>
+                  <th>星等與心得內容</th>
+                  <th>按讚數</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminStoriesTbody">
+                <tr><td colspan="5" class="muted">載入中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
+      </a>
+      <p class="muted">© 2026 漫旅時光 Wanderlust Travel · Admin Console.</p>
+    </div>
+  </footer>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="auth.js?v=20261223-7"></script>
+  <script src="admin.js?v=20261223-7"></script>
+</body>
+</html>

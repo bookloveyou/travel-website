@@ -1978,3 +1978,287 @@ a {
   gap: 1.5rem;
   flex-wrap: wrap;
 }
+
+/* =========================================================
+   會員登入、三角色徽章與管理者後台樣式
+   ========================================================= */
+.nav-auth-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.role-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.role-guest {
+  background: rgba(148, 163, 184, 0.22);
+  color: inherit;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.role-member {
+  background: rgba(45, 157, 166, 0.2);
+  color: var(--accent-dark);
+  border: 1px solid rgba(45, 157, 166, 0.45);
+}
+
+.role-admin {
+  background: rgba(217, 119, 6, 0.2);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.45);
+}
+
+[data-theme="dark"] .role-admin {
+  color: #fbbf24;
+}
+
+.btn-admin-link {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #fff !important;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.btn-admin-link:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.auth-modal-card {
+  width: min(460px, 100%);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  background: var(--bg);
+  padding: 0.35rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.auth-tab {
+  font-family: inherit;
+  padding: 0.55rem;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.auth-error {
+  color: #dc2626;
+  font-size: 0.85rem;
+  margin: 0 0 0.85rem;
+  font-weight: 500;
+}
+
+.demo-accounts-box {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+}
+
+.demo-title {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.55rem;
+}
+
+.demo-btns {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.demo-chip {
+  font-family: inherit;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.demo-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.story-guest-notice {
+  margin-top: 2rem;
+  background: var(--surface);
+  border: 1.5px dashed var(--accent);
+  border-radius: 18px;
+  padding: 1.4rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+/* 管理者後台樣式 */
+.admin-gate-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 2.5rem;
+  max-width: 620px;
+  margin: 1rem auto;
+  box-shadow: var(--shadow);
+}
+
+.admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.admin-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 1.75rem;
+  box-shadow: var(--shadow);
+}
+
+.admin-add-user-form {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) auto;
+  gap: 0.65rem;
+  margin-bottom: 1.4rem;
+}
+
+.admin-add-user-form input,
+.admin-add-user-form select {
+  padding: 0.62rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-table th {
+  background: var(--bg);
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.admin-inline-select {
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.status-active {
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+}
+
+.status-disabled {
+  background: rgba(239, 68, 68, 0.16);
+  color: #dc2626;
+}
+
+.admin-row-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn-xs {
+  padding: 0.32rem 0.72rem;
+  font-size: 0.8rem;
+}
+
+.btn-danger {
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #dc2626;
+  color: #fff;
+}
+
+.btn-danger:disabled,
+.btn-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .admin-add-user-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .admin-add-user-form {
+    grid-template-columns: 1fr;
+  }
+  .role-badge {
+    display: none;
+  }
+}
