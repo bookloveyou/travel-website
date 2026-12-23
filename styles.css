@@ -2281,10 +2281,10 @@ a {
 
 .nav-links {
   gap: 1.15rem;
-  font-family: "LXGW WenKai TC", "Noto Serif TC", Georgia, serif;
-  font-size: 1rem;
+  font-family: "Noto Serif TC", Georgia, serif;
+  font-size: 1.32rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -2333,12 +2333,12 @@ a {
     display: none;
   }
   .nav-links {
-    gap: 0.95rem;
-    font-size: 1rem;
+    gap: 0.9rem;
+    font-size: 1.2rem;
   }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1240px) {
   .nav-links {
     display: none;
     position: absolute;
@@ -2350,7 +2350,7 @@ a {
     flex-direction: column;
     padding: 1.35rem 1.75rem;
     gap: 1.1rem;
-    font-size: 1.05rem;
+    font-size: 1.32rem;
     box-shadow: var(--shadow);
   }
   .nav-links.open {
