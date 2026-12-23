@@ -2263,25 +2263,25 @@ a {
   }
 }
 
-/* 導覽列單行不換行優化 */
+/* 導覽列單行不換行優化（大字體版） */
 .navbar .container {
-  width: min(1280px, 96%);
+  width: min(1480px, 97%);
 }
 
 .nav-inner {
-  gap: 0.75rem;
+  gap: 0.9rem;
   flex-wrap: nowrap;
 }
 
 .brand {
-  font-size: 1.02rem;
+  font-size: 1.32rem;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .nav-links {
-  gap: 1.05rem;
-  font-size: 0.86rem;
+  gap: 1.15rem;
+  font-size: 1.28rem;
   white-space: nowrap;
 }
 
@@ -2290,7 +2290,7 @@ a {
 }
 
 .nav-actions {
-  gap: 0.45rem;
+  gap: 0.5rem;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -2298,44 +2298,44 @@ a {
 .navbar .btn-icon,
 .navbar .btn-outline.btn-sm,
 .navbar .btn-primary.btn-sm {
-  padding: 0.36rem 0.72rem;
-  font-size: 0.8rem;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.92rem;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .nav-auth-slot {
-  gap: 0.4rem;
+  gap: 0.45rem;
   flex-shrink: 0;
   white-space: nowrap;
 }
 
 .role-badge {
-  font-size: 0.74rem;
-  padding: 0.22rem 0.55rem;
-  max-width: 155px;
+  font-size: 0.82rem;
+  padding: 0.26rem 0.65rem;
+  max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .btn-admin-link {
-  padding: 0.34rem 0.7rem;
-  font-size: 0.78rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.88rem;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1440px) {
   .brand-text small {
     display: none;
   }
   .nav-links {
-    gap: 0.8rem;
-    font-size: 0.82rem;
+    gap: 0.9rem;
+    font-size: 1.18rem;
   }
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 1220px) {
   .nav-links {
     display: none;
     position: absolute;
@@ -2345,8 +2345,9 @@ a {
     background: var(--surface);
     color: var(--ink);
     flex-direction: column;
-    padding: 1.25rem 1.5rem;
-    gap: 1rem;
+    padding: 1.35rem 1.75rem;
+    gap: 1.1rem;
+    font-size: 1.25rem;
     box-shadow: var(--shadow);
   }
   .nav-links.open {
@@ -2354,5 +2355,6 @@ a {
   }
   .menu-toggle {
     display: block;
+    font-size: 1.65rem;
   }
 }
