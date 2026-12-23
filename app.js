@@ -8,6 +8,9 @@ const DESTINATIONS = [
     seasons: ["春", "秋", "冬"],
     seasonText: "春櫻 / 秋楓推薦",
     duration: "建議 5–6 天",
+    flightTime: "約 2 小時 45 分（直飛關西）",
+    climate: "春秋 12–22°C 舒爽宜人",
+    pace: "靜謐慢活 · 文化茶道",
     baseDailyPerPerson: 9500,
     flightPerPerson: 14500,
     priceLabel: "NT$ 48,500 起",
@@ -32,6 +35,9 @@ const DESTINATIONS = [
     seasons: ["春", "夏", "秋"],
     seasonText: "5–10 月最佳",
     duration: "建議 7–9 天",
+    flightTime: "約 15 小時（含轉機）",
+    climate: "地中海型氣候 · 晴朗乾燥",
+    pace: "浪漫度假 · 放空看海",
     baseDailyPerPerson: 13500,
     flightPerPerson: 36000,
     priceLabel: "NT$ 98,000 起",
@@ -56,6 +62,9 @@ const DESTINATIONS = [
     seasons: ["春", "夏", "秋", "冬"],
     seasonText: "四季皆宜",
     duration: "建議 7–10 天",
+    flightTime: "約 14 小時（含轉機）",
+    climate: "高山涼爽 · 日夜溫差大",
+    pace: "戶外健行 · 景觀列車",
     baseDailyPerPerson: 15000,
     flightPerPerson: 38000,
     priceLabel: "NT$ 112,000 起",
@@ -80,6 +89,9 @@ const DESTINATIONS = [
     seasons: ["春", "夏", "秋", "冬"],
     seasonText: "全年週末首選",
     duration: "建議 2–3 天",
+    flightTime: "台北出發約 55 分鐘車程",
+    climate: "山海微涼 · 晨霧夢幻",
+    pace: "週末輕旅 · 攝影茶席",
     baseDailyPerPerson: 5200,
     flightPerPerson: 0,
     priceLabel: "NT$ 10,800 起",
@@ -126,21 +138,173 @@ const TIER_CONFIG = {
   }
 };
 
+const QUIZ_QUESTIONS = [
+  {
+    q: "推開旅宿窗簾的那一刻，你最想看見什麼風景？",
+    options: [
+      { icon: "🍁", title: "薄霧中的古寺與紅葉庭院", sub: "靜謐古雅、充滿茶香與歷史感", target: "kyoto" },
+      { icon: "🌊", title: "一望無際的湛藍海景與白牆", sub: "陽光、泳池與海風交織的度假氛圍", target: "santorini" },
+      { icon: "🏔️", title: "壯麗雪峰與翠綠高山草地", sub: "大口呼吸阿爾卑斯的純淨空氣", target: "swiss" },
+      { icon: "🏮", title: "山城燈火與太平洋交會的晨霧", sub: "近距離就能逃離日常的山海療癒", target: "taiwan" }
+    ]
+  },
+  {
+    q: "你心目中理想的旅行節奏是哪一種？",
+    options: [
+      { icon: "🍵", title: "清晨散步、午後品茶的慢活文化", sub: "細細品味職人手作與在地美學", target: "kyoto" },
+      { icon: "⛵", title: "睡到自然醒、出海看夕陽小酌", sub: "徹底放空，把時間浪費在美好上", target: "santorini" },
+      { icon: "🥾", title: "搭景觀火車、走進山林秘境健行", sub: "用雙腳收集世界級的自然大景", target: "swiss" },
+      { icon: "📸", title: "說走就走的 2–3 天質感輕旅行", sub: "不用請長假也能拍出大片與吃美食", target: "taiwan" }
+    ]
+  },
+  {
+    q: "這趟旅程你最想收藏的回憶體驗是？",
+    options: [
+      { icon: "♨️", title: "入住百年町家與溫泉懷石料理", sub: "身心都獲得沉澱的東方雅致", target: "kyoto" },
+      { icon: "🍷", title: "雙體帆船日落與火山酒莊微醺", sub: "極致浪漫的夢幻海島時刻", target: "santorini" },
+      { icon: "🚂", title: "冰河列車窗景與高山湖畔野餐", sub: "彷彿走進明信片的仙境日常", target: "swiss" },
+      { icon: "🫖", title: "夜訪無人的老街茶樓與稜線日出", sub: "重新發現身邊最迷人的秘境", target: "taiwan" }
+    ]
+  },
+  {
+    q: "這次預計安排的假期長度大概是？",
+    options: [
+      { icon: "🗓️", title: "5–6 天剛好的亞洲深度遊", sub: "飛航輕鬆、行程豐富不累人", target: "kyoto" },
+      { icon: "✈️", title: "7–9 天夢幻歐洲海島長假", sub: "專程為一場世界級夕陽出發", target: "santorini" },
+      { icon: "🎒", title: "7–10 天壯遊阿爾卑斯山脈", sub: "一次把雪山、湖泊與小鎮收齊", target: "swiss" },
+      { icon: "🚗", title: "2–3 天週末小旅行", sub: "隨時出發、零時差輕鬆充電", target: "taiwan" }
+    ]
+  }
+];
+
+const QUIZ_PERSONAS = {
+  kyoto: {
+    persona: "靜謐美學收藏家",
+    desc: "你懂得欣賞時間沉澱下來的美。比起喧囂打卡，你更渴望在清晨無人的石板路、百年茶屋與溫泉熱氣中，找回內心的平靜節奏。"
+  },
+  santorini: {
+    persona: "愛琴海逐日浪漫派",
+    desc: "你是天生的生活享受家！陽光、海浪、微醺美酒與無邊際泳池最能為你充電，聖托里尼的純白懸崖與橘紅落日完全為你而生。"
+  },
+  swiss: {
+    persona: "阿爾卑斯山系探險家",
+    desc: "遼闊的山谷、清澈高山湖與景觀列車最能點燃你的靈魂。你熱愛大自然帶來的震撼感，嚮往在純淨空氣中大步探索世界。"
+  },
+  taiwan: {
+    persona: "島嶼晨霧漫遊者",
+    desc: "你擅長在日常裡發現不凡的風景！不需要繁瑣轉機，一場結合山海步道、老街茶香與海景民宿的東北角慢旅，就能讓你徹底煥然一新。"
+  }
+};
+
+const DEFAULT_STORIES = [
+  {
+    id: "st-1",
+    dest: "kyoto",
+    author: "林怡君",
+    trip: "京都 6 日楓紅慢旅",
+    stars: 5,
+    quote: "「京都行程幫我們避開了清水寺人潮，清晨六點的嵐山竹林與懷石晚餐是這趟最難忘的回憶。」",
+    likes: 28
+  },
+  {
+    id: "st-2",
+    dest: "swiss",
+    author: "陳柏宇",
+    trip: "瑞士阿爾卑斯 8 日",
+    stars: 5,
+    quote: "「瑞士火車通行證與少女峰山腳木屋銜接得天衣無縫，每天拉開窗簾就是雪山與草地，完全不想回家。」",
+    likes: 34
+  },
+  {
+    id: "st-3",
+    dest: "taiwan",
+    author: "張雅婷",
+    trip: "九份東北角 3 日秘境",
+    stars: 5,
+    quote: "「原來台灣東北角也能玩得這麼有質感！傍晚在九份茶樓看海景、隔天走鼻頭角稜線步道，節奏剛剛好。」",
+    likes: 19
+  }
+];
+
+const PACKING_TEMPLATES = {
+  kyoto: {
+    "證件與財務": ["護照（效期 6 個月以上）", "日幣現金與海外回饋信用卡", "ICOCA / Suica 交通卡（手機綁定）", "日本 eSIM / 漫遊開通"],
+    "衣物與穿搭": ["好走的散步鞋（石板路必備）", "洋蔥式薄外套與圍巾", "摺疊晴雨傘", "穿脫方便的襪子（參觀古寺需脫鞋）"],
+    "電子與攝影": ["行動電源與充電線", "相機與備用記憶卡", "輕便腳架（拍晨霧與楓紅）"],
+    "在地必備小物": ["零錢收納袋", "保濕護唇膏與護手霜", "摺疊購物袋"]
+  },
+  santorini: {
+    "證件與財務": ["護照與申根旅遊保險證明", "歐元現金與雙幣信用卡", "國際駕照（若需租車）", "歐洲跨國上網 eSIM"],
+    "衣物與穿搭": ["純白／亮色系度假洋裝與襯衫", "泳衣與防曬罩衫（帆船必備）", "防滑好走的涼鞋／平底鞋", "墨鏡與寬沿遮陽帽"],
+    "電子與攝影": ["歐規雙圓孔轉接頭", "手機防水袋（出海適用）", "高係數海洋友善防曬乳"],
+    "在地必備小物": ["暈船藥（雙體帆船備用）", "薄針織外套（海風微涼）", "保濕曬後蘆薈膠"]
+  },
+  swiss: {
+    "證件與財務": ["護照與瑞士半價卡 / Pass QR Code", "信用卡（瑞士幾乎全無現金）", "歐洲上網卡"],
+    "衣物與穿搭": ["防風防水衝鋒外套", "保暖中層刷毛衣（上少女峰必備）", "防滑健行鞋與羊毛襪", "抗 UV 太陽眼鏡（防雪地反光）"],
+    "電子與攝影": ["瑞士三孔專用轉接頭", "行動電源（低溫耗電較快）", "廣角鏡頭與拭鏡布"],
+    "在地必備小物": ["保溫水壺（瑞士山泉水可直接飲用）", "輕量登山健行背包", "防曬乳與護唇膏"]
+  },
+  taiwan: {
+    "證件與財務": ["身分證與健保卡", "悠遊卡與少量現金（茶樓小吃）", "民宿訂房確認資訊"],
+    "衣物與穿搭": ["防風薄外套（山城海風較強）", "止滑運動鞋（鼻頭角步道必備）", "輕便雨具／摺疊傘"],
+    "電子與攝影": ["相機與行動電源", "備用電池"],
+    "在地必備小物": ["防蚊液與防曬乳", "環保水壺", "小毛巾"]
+  }
+};
+
+// =========================================================
+// 全域狀態
+// =========================================================
 let currentRegion = "all";
 let currentSeason = "all";
 let currentKeyword = "";
 let currentTier = "boutique";
 let activeModalId = null;
 let savedIds = JSON.parse(localStorage.getItem("wanderlust_saved") || "[]");
+let compareIds = [];
+let activeMapId = "kyoto";
+let mapScale = 1;
 
+// Quiz State
+let quizStep = 0;
+let quizAnswers = [];
+
+// Builder State
+let activeBuilderDest = "kyoto";
+let customBuilders = JSON.parse(localStorage.getItem("wanderlust_builders") || "{}");
+let draggedIndex = null;
+
+// Stories State
+let storiesData = JSON.parse(localStorage.getItem("wanderlust_stories") || "null") || DEFAULT_STORIES;
+let likedStoryIds = JSON.parse(localStorage.getItem("wanderlust_liked_stories") || "[]");
+let activeStoryFilter = "all";
+let selectedRating = 5;
+
+// Packing State
+let activePackingDest = "kyoto";
+let packingState = JSON.parse(localStorage.getItem("wanderlust_packing") || "{}");
+
+// DOM Elements
 const grid = document.getElementById("destinationsGrid");
 const emptyState = document.getElementById("emptyState");
 const savedCountEl = document.getElementById("savedCount");
 const toastEl = document.getElementById("toast");
 
+// =========================================================
+// 工具函式
+// =========================================================
 function formatTWD(amount) {
   const rounded = Math.round(amount / 100) * 100;
   return "NT$ " + rounded.toLocaleString("en-US");
+}
+
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function showToast(msg) {
@@ -150,6 +314,166 @@ function showToast(msg) {
   showToast._timer = setTimeout(() => toastEl.classList.add("hidden"), 2600);
 }
 
+// =========================================================
+// 主題切換（深色 / 淺色）與視覺動畫
+// =========================================================
+function initTheme() {
+  const savedTheme = localStorage.getItem("wanderlust_theme") || "light";
+  applyTheme(savedTheme);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("wanderlust_theme", theme);
+  document.getElementById("themeIcon").textContent = theme === "dark" ? "☀️" : "🌙";
+}
+
+document.getElementById("themeToggleBtn").addEventListener("click", () => {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  showToast(next === "dark" ? "已切換至夜間深色模式" : "已切換至日間淺色模式");
+});
+
+function initScrollEffects() {
+  const progressEl = document.getElementById("scrollProgress");
+  const heroBg = document.getElementById("heroParallax");
+
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    document.getElementById("navbar").classList.toggle("scrolled", y > 36);
+
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, (y / docHeight) * 100) : 0;
+    progressEl.style.width = `${pct}%`;
+
+    if (heroBg && y < window.innerHeight) {
+      heroBg.style.transform = `translateY(${y * 0.22}px)`;
+    }
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+}
+
+// =========================================================
+// 1. 互動式探索地圖
+// =========================================================
+function renderMapInfo(id) {
+  activeMapId = id;
+  const d = DESTINATIONS.find((item) => item.id === id) || DESTINATIONS[0];
+
+  document.querySelectorAll(".map-pin").forEach((pin) => {
+    pin.classList.toggle("active", pin.dataset.mapId === id);
+  });
+  document.querySelectorAll(".map-chip").forEach((chip) => {
+    chip.classList.toggle("active", chip.dataset.mapId === id);
+  });
+  document.querySelectorAll(".flight-route").forEach((route) => {
+    route.classList.toggle("active", route.id === `route-${id}`);
+  });
+
+  const card = document.getElementById("mapInfoCard");
+  card.innerHTML = `
+    <div>
+      <img class="map-info-thumb" src="${d.image}" alt="${d.title}" />
+      <div style="margin-top: 1rem;">
+        <span class="pill">${d.regionLabel} · ${d.seasonText}</span>
+        <h3 style="margin-top: 0.6rem;">${d.title}</h3>
+        <p class="muted" style="font-size: 0.9rem; margin: 0.4rem 0 0;">${d.description}</p>
+      </div>
+      <div class="map-meta-grid">
+        <div class="map-meta-item">
+          <small>交通 / 飛航時間</small>
+          <strong>${d.flightTime}</strong>
+        </div>
+        <div class="map-meta-item">
+          <small>氣候與節奏</small>
+          <strong>${d.pace}</strong>
+        </div>
+        <div class="map-meta-item">
+          <small>建議天數</small>
+          <strong>${d.duration}</strong>
+        </div>
+        <div class="map-meta-item">
+          <small>參考起價</small>
+          <strong>${d.priceLabel}</strong>
+        </div>
+      </div>
+    </div>
+    <div class="map-info-actions">
+      <button type="button" class="btn-primary btn-sm" data-map-detail="${d.id}">查看詳細行程</button>
+      <button type="button" class="btn-outline btn-sm" data-map-builder="${d.id}">帶入拖曳排程</button>
+      <button type="button" class="btn-outline btn-sm" data-map-packing="${d.id}">查看打包清單</button>
+    </div>
+  `;
+}
+
+function updateMapZoom() {
+  const svg = document.querySelector(".world-svg");
+  if (svg) svg.style.transform = `scale(${mapScale})`;
+}
+
+document.querySelectorAll(".map-pin").forEach((pin) => {
+  pin.addEventListener("click", () => renderMapInfo(pin.dataset.mapId));
+});
+
+document.getElementById("mapQuickBar").addEventListener("click", (e) => {
+  const chip = e.target.closest(".map-chip");
+  if (chip) renderMapInfo(chip.dataset.mapId);
+});
+
+document.getElementById("mapZoomIn").addEventListener("click", () => {
+  mapScale = Math.min(1.5, Number((mapScale + 0.15).toFixed(2)));
+  updateMapZoom();
+});
+
+document.getElementById("mapZoomOut").addEventListener("click", () => {
+  mapScale = Math.max(0.85, Number((mapScale - 0.15).toFixed(2)));
+  updateMapZoom();
+});
+
+document.getElementById("mapReset").addEventListener("click", () => {
+  mapScale = 1;
+  updateMapZoom();
+  showToast("已重設地圖視角");
+});
+
+document.getElementById("mapInfoCard").addEventListener("click", (e) => {
+  const detailBtn = e.target.closest("[data-map-detail]");
+  if (detailBtn) {
+    openModal(detailBtn.dataset.mapDetail);
+    return;
+  }
+  const builderBtn = e.target.closest("[data-map-builder]");
+  if (builderBtn) {
+    loadBuilderDest(builderBtn.dataset.mapBuilder);
+    document.getElementById("itinerary-builder").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  const packingBtn = e.target.closest("[data-map-packing]");
+  if (packingBtn) {
+    activePackingDest = packingBtn.dataset.mapPacking;
+    document.getElementById("packingDestSelect").value = activePackingDest;
+    renderPacking();
+    document.getElementById("packing").scrollIntoView({ behavior: "smooth" });
+  }
+});
+
+// =========================================================
+// 精選目的地卡片 + 收藏 + 並排比較
+// =========================================================
 function updateSavedUI() {
   localStorage.setItem("wanderlust_saved", JSON.stringify(savedIds));
   savedCountEl.textContent = savedIds.length;
@@ -175,6 +499,80 @@ function toggleSave(id) {
   }
 }
 
+function toggleCompare(id) {
+  const dest = DESTINATIONS.find((d) => d.id === id);
+  if (!dest) return;
+  if (compareIds.includes(id)) {
+    compareIds = compareIds.filter((item) => item !== id);
+  } else {
+    if (compareIds.length >= 3) {
+      showToast("最多可同時比較 3 個目的地");
+      return;
+    }
+    compareIds.push(id);
+  }
+  renderDestinations();
+  updateCompareDock();
+}
+
+function updateCompareDock() {
+  const dock = document.getElementById("compareDock");
+  const namesEl = document.getElementById("compareDockNames");
+  if (compareIds.length === 0) {
+    dock.classList.add("hidden");
+    return;
+  }
+  dock.classList.remove("hidden");
+  const names = compareIds
+    .map((id) => DESTINATIONS.find((d) => d.id === id)?.location.split("・")[1] || id)
+    .join(" vs ");
+  namesEl.textContent = `已選 ${compareIds.length} 個：${names}`;
+}
+
+function openCompareModal() {
+  if (compareIds.length < 2) {
+    showToast("請至少勾選 2 個目的地來進行比較");
+    return;
+  }
+  const items = compareIds.map((id) => DESTINATIONS.find((d) => d.id === id)).filter(Boolean);
+  const wrap = document.getElementById("compareTableWrap");
+  wrap.innerHTML = `
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>比較項目</th>
+          ${items
+            .map(
+              (d) => `
+            <td>
+              <div class="compare-head-card">
+                <img src="${d.image}" alt="${d.title}" />
+                <strong>${d.title}</strong>
+                <div class="muted" style="font-size:0.8rem;">${d.location}</div>
+              </div>
+            </td>
+          `
+            )
+            .join("")}
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>參考起價</th>${items.map((d) => `<td><strong>${d.priceLabel}</strong> / 人</td>`).join("")}</tr>
+        <tr><th>建議天數</th>${items.map((d) => `<td>${d.duration}</td>`).join("")}</tr>
+        <tr><th>最佳季節</th>${items.map((d) => `<td>${d.seasonText}</td>`).join("")}</tr>
+        <tr><th>交通飛航</th>${items.map((d) => `<td>${d.flightTime}</td>`).join("")}</tr>
+        <tr><th>氣候特色</th>${items.map((d) => `<td>${d.climate}</td>`).join("")}</tr>
+        <tr><th>旅遊節奏</th>${items.map((d) => `<td>${d.pace}</td>`).join("")}</tr>
+        <tr><th>亮點標籤</th>${items
+          .map((d) => `<td>${d.tags.map((t) => `<span class="tag">#${t}</span>`).join(" ")}</td>`)
+          .join("")}</tr>
+      </tbody>
+    </table>
+  `;
+  document.getElementById("compareModal").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
 function renderDestinations() {
   const kw = currentKeyword.trim().toLowerCase();
   const filtered = DESTINATIONS.filter((d) => {
@@ -194,6 +592,7 @@ function renderDestinations() {
 
   filtered.forEach((d) => {
     const isSaved = savedIds.includes(d.id);
+    const isCompared = compareIds.includes(d.id);
     const card = document.createElement("article");
     card.className = "dest-card";
     card.innerHTML = `
@@ -219,7 +618,12 @@ function renderDestinations() {
             <strong>${d.priceLabel}</strong>
             <span> / 人</span>
           </div>
-          <button class="btn-outline btn-sm" data-detail="${d.id}">查看行程 →</button>
+          <div class="card-actions-inline">
+            <button type="button" class="compare-toggle-btn ${isCompared ? "active" : ""}" data-compare="${d.id}">
+              ${isCompared ? "✓ 已比較" : "⚖ 比較"}
+            </button>
+            <button class="btn-outline btn-sm" data-detail="${d.id}">查看行程 →</button>
+          </div>
         </div>
       </div>
     `;
@@ -227,6 +631,514 @@ function renderDestinations() {
   });
 }
 
+// =========================================================
+// 2. 旅遊人格與行程推薦測驗
+// =========================================================
+function renderQuiz() {
+  const qView = document.getElementById("quizQuestionView");
+  const rView = document.getElementById("quizResultView");
+  const indicator = document.getElementById("quizStepIndicator");
+  const progress = document.getElementById("quizProgressFill");
+
+  if (quizStep >= QUIZ_QUESTIONS.length) {
+    qView.classList.add("hidden");
+    rView.classList.remove("hidden");
+    indicator.textContent = "測驗完成 ✦";
+    progress.style.width = "100%";
+
+    const counts = { kyoto: 0, santorini: 0, swiss: 0, taiwan: 0 };
+    quizAnswers.forEach((ans) => {
+      if (counts[ans] !== undefined) counts[ans] += 1;
+    });
+    const winnerId = Object.keys(counts).reduce((a, b) => (counts[a] >= counts[b] ? a : b));
+    const dest = DESTINATIONS.find((d) => d.id === winnerId) || DESTINATIONS[0];
+    const persona = QUIZ_PERSONAS[winnerId];
+    const matchPct = Math.min(99, 78 + counts[winnerId] * 5);
+
+    rView.innerHTML = `
+      <div class="quiz-result-grid">
+        <img class="quiz-result-img" src="${dest.image}" alt="${dest.title}" />
+        <div>
+          <span class="match-badge">✦ 契合度 ${matchPct}% · 你的旅遊人格</span>
+          <h3>「${persona.persona}」</h3>
+          <p class="muted">${persona.desc}</p>
+          <p style="margin: 0.9rem 0;"><strong>最推薦目的地：</strong>${dest.location} — ${dest.title}（${dest.priceLabel}）</p>
+          <div class="map-info-actions">
+            <button type="button" class="btn-primary btn-sm" id="quizApplyPlannerBtn" data-id="${dest.id}">帶入預算規劃器</button>
+            <button type="button" class="btn-outline btn-sm" id="quizApplyBuilderBtn" data-id="${dest.id}">開始拖曳排程</button>
+            <button type="button" class="btn-outline btn-sm" id="quizRetryBtn">↺ 重新測驗</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("quizApplyPlannerBtn").addEventListener("click", (e) => {
+      document.getElementById("planDest").value = e.target.dataset.id;
+      updatePlanner();
+      document.getElementById("planner").scrollIntoView({ behavior: "smooth" });
+      showToast("已將推薦行程帶入預算規劃器！");
+    });
+    document.getElementById("quizApplyBuilderBtn").addEventListener("click", (e) => {
+      loadBuilderDest(e.target.dataset.id);
+      document.getElementById("itinerary-builder").scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("quizRetryBtn").addEventListener("click", resetQuiz);
+    return;
+  }
+
+  qView.classList.remove("hidden");
+  rView.classList.add("hidden");
+  const current = QUIZ_QUESTIONS[quizStep];
+  indicator.textContent = `第 ${quizStep + 1} / ${QUIZ_QUESTIONS.length} 題`;
+  progress.style.width = `${((quizStep + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+  document.getElementById("quizQuestionText").textContent = current.q;
+  document.getElementById("quizPrevBtn").disabled = quizStep === 0;
+
+  const optsEl = document.getElementById("quizOptions");
+  optsEl.innerHTML = current.options
+    .map(
+      (opt, idx) => `
+      <button type="button" class="quiz-option-btn ${quizAnswers[quizStep] === opt.target ? "selected" : ""}" data-opt-target="${opt.target}" data-opt-idx="${idx}">
+        <span class="quiz-option-icon">${opt.icon}</span>
+        <div>
+          <strong>${opt.title}</strong>
+          <span>${opt.sub}</span>
+        </div>
+      </button>
+    `
+    )
+    .join("");
+}
+
+function resetQuiz() {
+  quizStep = 0;
+  quizAnswers = [];
+  renderQuiz();
+}
+
+document.getElementById("quizOptions").addEventListener("click", (e) => {
+  const btn = e.target.closest(".quiz-option-btn");
+  if (!btn) return;
+  quizAnswers[quizStep] = btn.dataset.optTarget;
+  quizStep += 1;
+  renderQuiz();
+});
+
+document.getElementById("quizPrevBtn").addEventListener("click", () => {
+  if (quizStep > 0) {
+    quizStep -= 1;
+    renderQuiz();
+  }
+});
+
+document.getElementById("quizRestartInlineBtn").addEventListener("click", resetQuiz);
+
+// =========================================================
+// 3. 自由拖曳行程排程器
+// =========================================================
+function getDefaultBuilderItems(destId) {
+  const d = DESTINATIONS.find((item) => item.id === destId) || DESTINATIONS[0];
+  return d.itinerary.map((line, i) => {
+    const parts = line.split("：");
+    return {
+      id: `${destId}-${i}-${Date.now()}`,
+      day: parts[0] || `Day ${i + 1}`,
+      title: parts[1] || line,
+      tag: i === 0 ? "住宿體驗" : "景點探索",
+      done: false
+    };
+  });
+}
+
+function getBuilderItems(destId) {
+  if (!customBuilders[destId]) {
+    customBuilders[destId] = getDefaultBuilderItems(destId);
+    saveBuilders();
+  }
+  return customBuilders[destId];
+}
+
+function saveBuilders() {
+  localStorage.setItem("wanderlust_builders", JSON.stringify(customBuilders));
+}
+
+function loadBuilderDest(destId) {
+  activeBuilderDest = destId;
+  document.getElementById("builderDestSelect").value = destId;
+  renderBuilder();
+}
+
+function renderBuilder() {
+  const items = getBuilderItems(activeBuilderDest);
+  const listEl = document.getElementById("builderList");
+  document.getElementById("builderCountLabel").textContent = `共 ${items.length} 個行程`;
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<li class="muted" style="text-align:center; padding:1.5rem;">清單目前是空的，請從右側新增行程或點擊「重設預設」。</li>`;
+    return;
+  }
+
+  listEl.innerHTML = items
+    .map(
+      (item, index) => `
+      <li class="builder-item ${item.done ? "done" : ""}" draggable="true" data-index="${index}">
+        <span class="drag-handle" title="按住上下拖曳">☰</span>
+        <input type="checkbox" data-toggle-done="${index}" ${item.done ? "checked" : ""} aria-label="標記完成" />
+        <div class="builder-item-body">
+          <div class="builder-item-meta">
+            <span class="builder-day-badge">${escapeHTML(item.day)}</span>
+            <span class="tag">#${escapeHTML(item.tag)}</span>
+          </div>
+          <div class="builder-item-title">${escapeHTML(item.title)}</div>
+        </div>
+        <div class="builder-item-actions">
+          <button type="button" class="mini-icon-btn" data-move-up="${index}" title="上移">↑</button>
+          <button type="button" class="mini-icon-btn" data-move-down="${index}" title="下移">↓</button>
+          <button type="button" class="mini-icon-btn" data-delete-stop="${index}" title="刪除">✕</button>
+        </div>
+      </li>
+    `
+    )
+    .join("");
+}
+
+const builderListEl = document.getElementById("builderList");
+
+builderListEl.addEventListener("dragstart", (e) => {
+  const li = e.target.closest(".builder-item");
+  if (!li) return;
+  draggedIndex = Number(li.dataset.index);
+  li.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+});
+
+builderListEl.addEventListener("dragend", (e) => {
+  const li = e.target.closest(".builder-item");
+  if (li) li.classList.remove("dragging");
+  document.querySelectorAll(".builder-item.drag-over").forEach((el) => el.classList.remove("drag-over"));
+});
+
+builderListEl.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  const li = e.target.closest(".builder-item");
+  if (!li) return;
+  document.querySelectorAll(".builder-item.drag-over").forEach((el) => el.classList.remove("drag-over"));
+  li.classList.add("drag-over");
+});
+
+builderListEl.addEventListener("drop", (e) => {
+  e.preventDefault();
+  const li = e.target.closest(".builder-item");
+  if (!li || draggedIndex === null) return;
+  const targetIndex = Number(li.dataset.index);
+  if (draggedIndex === targetIndex) return;
+
+  const items = getBuilderItems(activeBuilderDest);
+  const [moved] = items.splice(draggedIndex, 1);
+  items.splice(targetIndex, 0, moved);
+  saveBuilders();
+  renderBuilder();
+  showToast("已更新行程順序");
+});
+
+builderListEl.addEventListener("click", (e) => {
+  const items = getBuilderItems(activeBuilderDest);
+  const up = e.target.closest("[data-move-up]");
+  if (up) {
+    const idx = Number(up.dataset.moveUp);
+    if (idx > 0) {
+      [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]];
+      saveBuilders();
+      renderBuilder();
+    }
+    return;
+  }
+  const down = e.target.closest("[data-move-down]");
+  if (down) {
+    const idx = Number(down.dataset.moveDown);
+    if (idx < items.length - 1) {
+      [items[idx + 1], items[idx]] = [items[idx], items[idx + 1]];
+      saveBuilders();
+      renderBuilder();
+    }
+    return;
+  }
+  const del = e.target.closest("[data-delete-stop]");
+  if (del) {
+    items.splice(Number(del.dataset.deleteStop), 1);
+    saveBuilders();
+    renderBuilder();
+    showToast("已移除該行程項目");
+    return;
+  }
+  const chk = e.target.closest("[data-toggle-done]");
+  if (chk) {
+    const idx = Number(chk.dataset.toggleDone);
+    items[idx].done = chk.checked;
+    saveBuilders();
+    renderBuilder();
+  }
+});
+
+document.getElementById("builderDestSelect").addEventListener("change", (e) => {
+  activeBuilderDest = e.target.value;
+  renderBuilder();
+});
+
+document.getElementById("builderResetBtn").addEventListener("click", () => {
+  customBuilders[activeBuilderDest] = getDefaultBuilderItems(activeBuilderDest);
+  saveBuilders();
+  renderBuilder();
+  showToast("已還原為預設推薦行程");
+});
+
+document.getElementById("builderAddForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const day = document.getElementById("newStopDay").value.trim();
+  const title = document.getElementById("newStopTitle").value.trim();
+  const tag = document.getElementById("newStopTag").value;
+  if (!day || !title) return;
+
+  const items = getBuilderItems(activeBuilderDest);
+  items.push({ id: `custom-${Date.now()}`, day, title, tag, done: false });
+  saveBuilders();
+  renderBuilder();
+  e.target.reset();
+  showToast(`已新增「${title}」到行程表！`);
+});
+
+document.getElementById("builderExportBtn").addEventListener("click", () => {
+  const dest = DESTINATIONS.find((d) => d.id === activeBuilderDest);
+  const items = getBuilderItems(activeBuilderDest);
+  const lines = [
+    `漫旅時光 WANDERLUST — 專屬自訂行程表`,
+    `目的地：${dest ? dest.location + " " + dest.title : activeBuilderDest}`,
+    `匯出日期：${new Date().toLocaleDateString("zh-TW")}`,
+    `----------------------------------------`,
+    ...items.map((it, i) => `${i + 1}. [${it.day}] (${it.tag}) ${it.title}${it.done ? " [已完成]" : ""}`)
+  ];
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `wanderlust-itinerary-${activeBuilderDest}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("已匯出專屬行程表 (.txt)！");
+});
+
+// =========================================================
+// 4A. 旅人互動牆（篩選、按讚、撰寫心得）
+// =========================================================
+function renderStories() {
+  const gridEl = document.getElementById("storiesGrid");
+  const filtered =
+    activeStoryFilter === "all"
+      ? storiesData
+      : storiesData.filter((s) => s.dest === activeStoryFilter);
+
+  if (filtered.length === 0) {
+    gridEl.innerHTML = `<p class="muted" style="grid-column:1/-1; text-align:center; padding:2rem;">這個目的地目前還沒有旅人筆記，快來當第一位分享者！</p>`;
+    return;
+  }
+
+  gridEl.innerHTML = filtered
+    .map((s) => {
+      const isLiked = likedStoryIds.includes(s.id);
+      const starsStr = "★".repeat(s.stars) + "☆".repeat(5 - s.stars);
+      return `
+        <article class="story-card">
+          <div>
+            <div class="stars">${starsStr}</div>
+            <p class="story-quote">${escapeHTML(s.quote)}</p>
+          </div>
+          <div class="story-footer">
+            <div class="story-author">
+              <div class="avatar">${escapeHTML(s.author.slice(0, 1))}</div>
+              <div>
+                <strong>${escapeHTML(s.author)}</strong>
+                <span>${escapeHTML(s.trip)}</span>
+              </div>
+            </div>
+            <button type="button" class="like-btn ${isLiked ? "liked" : ""}" data-like-story="${s.id}">
+              ${isLiked ? "♥" : "♡"} <span>${s.likes}</span>
+            </button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+document.getElementById("storyFilterTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab");
+  if (!btn) return;
+  document.querySelectorAll("#storyFilterTabs .tab").forEach((t) => t.classList.remove("active"));
+  btn.classList.add("active");
+  activeStoryFilter = btn.dataset.storyDest;
+  renderStories();
+});
+
+document.getElementById("storiesGrid").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-like-story]");
+  if (!btn) return;
+  const id = btn.dataset.likeStory;
+  const story = storiesData.find((s) => s.id === id);
+  if (!story) return;
+
+  if (likedStoryIds.includes(id)) {
+    likedStoryIds = likedStoryIds.filter((item) => item !== id);
+    story.likes = Math.max(0, story.likes - 1);
+  } else {
+    likedStoryIds.push(id);
+    story.likes += 1;
+  }
+  localStorage.setItem("wanderlust_stories", JSON.stringify(storiesData));
+  localStorage.setItem("wanderlust_liked_stories", JSON.stringify(likedStoryIds));
+  renderStories();
+});
+
+document.getElementById("starPicker").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-star]");
+  if (!btn) return;
+  selectedRating = Number(btn.dataset.star);
+  document.querySelectorAll("#starPicker button").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.star) <= selectedRating);
+  });
+});
+
+document.getElementById("storyForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const author = document.getElementById("storyAuthorInput").value.trim();
+  const dest = document.getElementById("storyDestInput").value;
+  const trip = document.getElementById("storyTripInput").value.trim();
+  const quote = document.getElementById("storyQuoteInput").value.trim();
+  if (!author || !trip || !quote) return;
+
+  const formattedQuote = quote.startsWith("「") ? quote : `「${quote}」`;
+  storiesData.unshift({
+    id: `st-${Date.now()}`,
+    dest,
+    author,
+    trip,
+    stars: selectedRating,
+    quote: formattedQuote,
+    likes: 1
+  });
+  localStorage.setItem("wanderlust_stories", JSON.stringify(storiesData));
+  activeStoryFilter = "all";
+  document.querySelectorAll("#storyFilterTabs .tab").forEach((t) => {
+    t.classList.toggle("active", t.dataset.storyDest === "all");
+  });
+  renderStories();
+  e.target.reset();
+  showToast("感謝分享！你的旅人筆記已發佈到牆上");
+});
+
+// =========================================================
+// 4B. 智慧行前打包清單
+// =========================================================
+function getPackingForDest(destId) {
+  if (!packingState[destId]) {
+    const tpl = PACKING_TEMPLATES[destId] || PACKING_TEMPLATES.kyoto;
+    packingState[destId] = {
+      checked: {},
+      custom: []
+    };
+    Object.keys(tpl).forEach((cat) => {
+      tpl[cat].forEach((item) => {
+        packingState[destId].checked[item] = false;
+      });
+    });
+    localStorage.setItem("wanderlust_packing", JSON.stringify(packingState));
+  }
+  return packingState[destId];
+}
+
+function renderPacking() {
+  const tpl = PACKING_TEMPLATES[activePackingDest] || PACKING_TEMPLATES.kyoto;
+  const state = getPackingForDest(activePackingDest);
+  const groupsEl = document.getElementById("packingGroups");
+
+  const categories = { ...tpl };
+  if (state.custom.length > 0) {
+    categories["我的自訂物品"] = state.custom;
+  }
+
+  let total = 0;
+  let done = 0;
+
+  groupsEl.innerHTML = Object.entries(categories)
+    .map(([cat, items]) => {
+      const itemsHtml = items
+        .map((item) => {
+          total += 1;
+          const isChecked = Boolean(state.checked[item]);
+          if (isChecked) done += 1;
+          return `
+            <label class="packing-item ${isChecked ? "checked" : ""}">
+              <input type="checkbox" data-pack-item="${escapeHTML(item)}" ${isChecked ? "checked" : ""} />
+              <span>${escapeHTML(item)}</span>
+            </label>
+          `;
+        })
+        .join("");
+      return `
+        <div class="packing-group">
+          <h4>${escapeHTML(cat)}</h4>
+          ${itemsHtml}
+        </div>
+      `;
+    })
+    .join("");
+
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById("packingProgressText").textContent = `已完成 ${done} / ${total} 項`;
+  document.getElementById("packingPercent").textContent = `${pct}%`;
+  document.getElementById("packingProgressBar").style.width = `${pct}%`;
+}
+
+document.getElementById("packingDestSelect").addEventListener("change", (e) => {
+  activePackingDest = e.target.value;
+  renderPacking();
+});
+
+document.getElementById("packingGroups").addEventListener("change", (e) => {
+  const chk = e.target.closest("[data-pack-item]");
+  if (!chk) return;
+  const state = getPackingForDest(activePackingDest);
+  state.checked[chk.dataset.packItem] = chk.checked;
+  localStorage.setItem("wanderlust_packing", JSON.stringify(packingState));
+  renderPacking();
+});
+
+document.getElementById("packingAddForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("packingNewItem");
+  const val = input.value.trim();
+  if (!val) return;
+  const state = getPackingForDest(activePackingDest);
+  if (!state.custom.includes(val)) {
+    state.custom.push(val);
+    state.checked[val] = false;
+    localStorage.setItem("wanderlust_packing", JSON.stringify(packingState));
+    renderPacking();
+    showToast(`已新增「${val}」到打包清單`);
+  }
+  input.value = "";
+});
+
+document.getElementById("packingResetBtn").addEventListener("click", () => {
+  const state = getPackingForDest(activePackingDest);
+  Object.keys(state.checked).forEach((k) => (state.checked[k] = false));
+  localStorage.setItem("wanderlust_packing", JSON.stringify(packingState));
+  renderPacking();
+  showToast("已重置勾選狀態");
+});
+
+// =========================================================
+// Modal、收藏抽屜與預算規劃器
+// =========================================================
 function openModal(id) {
   const d = DESTINATIONS.find((item) => item.id === id);
   if (!d) return;
@@ -250,6 +1162,11 @@ function openModal(id) {
 
 function closeModal() {
   document.getElementById("detailModal").classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function closeCompareModal() {
+  document.getElementById("compareModal").classList.add("hidden");
   document.body.style.overflow = "";
 }
 
@@ -300,19 +1217,23 @@ function updatePlanner() {
     .join("");
 }
 
-// Event Listeners
-window.addEventListener("scroll", () => {
-  document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 36);
-});
-
+// =========================================================
+// 共用事件綁定
+// =========================================================
 document.getElementById("menuToggle").addEventListener("click", () => {
   document.getElementById("navLinks").classList.toggle("open");
+});
+
+document.querySelectorAll(".nav-links a").forEach((link) => {
+  link.addEventListener("click", () => {
+    document.getElementById("navLinks").classList.remove("open");
+  });
 });
 
 document.getElementById("filterTabs").addEventListener("click", (e) => {
   const btn = e.target.closest(".tab");
   if (!btn) return;
-  document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+  document.querySelectorAll("#filterTabs .tab").forEach((t) => t.classList.remove("active"));
   btn.classList.add("active");
   currentRegion = btn.dataset.region;
   document.getElementById("searchRegion").value = currentRegion;
@@ -325,7 +1246,7 @@ document.getElementById("heroSearchForm").addEventListener("submit", (e) => {
   currentRegion = document.getElementById("searchRegion").value;
   currentSeason = document.getElementById("searchSeason").value;
 
-  document.querySelectorAll(".tab").forEach((t) => {
+  document.querySelectorAll("#filterTabs .tab").forEach((t) => {
     t.classList.toggle("active", t.dataset.region === currentRegion);
   });
   renderDestinations();
@@ -338,10 +1259,26 @@ grid.addEventListener("click", (e) => {
     toggleSave(saveBtn.dataset.save);
     return;
   }
+  const cmpBtn = e.target.closest("[data-compare]");
+  if (cmpBtn) {
+    toggleCompare(cmpBtn.dataset.compare);
+    return;
+  }
   const detailBtn = e.target.closest("[data-detail]");
   if (detailBtn) {
     openModal(detailBtn.dataset.detail);
   }
+});
+
+document.getElementById("clearCompareBtn").addEventListener("click", () => {
+  compareIds = [];
+  renderDestinations();
+  updateCompareDock();
+});
+document.getElementById("openCompareModalBtn").addEventListener("click", openCompareModal);
+document.getElementById("closeCompareModalBtn").addEventListener("click", closeCompareModal);
+document.getElementById("compareModal").addEventListener("click", (e) => {
+  if (e.target.id === "compareModal") closeCompareModal();
 });
 
 document.getElementById("closeModalBtn").addEventListener("click", closeModal);
@@ -351,6 +1288,14 @@ document.getElementById("detailModal").addEventListener("click", (e) => {
 
 document.getElementById("modalSaveBtn").addEventListener("click", () => {
   if (activeModalId) toggleSave(activeModalId);
+});
+
+document.getElementById("modalBuilderBtn").addEventListener("click", () => {
+  if (activeModalId) {
+    loadBuilderDest(activeModalId);
+    closeModal();
+    document.getElementById("itinerary-builder").scrollIntoView({ behavior: "smooth" });
+  }
 });
 
 document.getElementById("modalPlanBtn").addEventListener("click", () => {
@@ -408,6 +1353,15 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
   e.target.reset();
 });
 
-// Init
+// =========================================================
+// 初始化
+// =========================================================
+initTheme();
+initScrollEffects();
+renderMapInfo("kyoto");
 updateSavedUI();
+renderQuiz();
+renderBuilder();
 updatePlanner();
+renderStories();
+renderPacking();

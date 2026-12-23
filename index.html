@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>漫旅時光 WANDERLUST — 精選深度旅遊與客製化行程</title>
-  <meta name="description" content="探索京都楓紅、聖托里尼夕陽、瑞士阿爾卑斯與台灣東北角秘境。漫旅時光為您打造專屬的深度旅遊體驗與互動行程預算規劃。" />
+  <title>漫旅時光 WANDERLUST — 互動式深度旅遊與客製化行程</title>
+  <meta name="description" content="探索京都楓紅、聖托里尼夕陽、瑞士阿爾卑斯與台灣東北角秘境。提供互動探索地圖、旅遊人格測驗、自由拖曳行程排程、預算規劃與打包清單。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- 捲動閱讀進度條 -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
   <!-- 導覽列 -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
@@ -19,12 +22,18 @@
         <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
       </a>
       <nav class="nav-links" id="navLinks">
+        <a href="#explore-map">探索地圖</a>
         <a href="#destinations">精選目的地</a>
-        <a href="#planner">行程預算規劃</a>
-        <a href="#stories">旅人誌</a>
-        <a href="#contact">客製諮詢</a>
+        <a href="#quiz">旅遊測驗</a>
+        <a href="#itinerary-builder">拖曳排程</a>
+        <a href="#planner">預算規劃</a>
+        <a href="#stories">旅人牆</a>
+        <a href="#packing">打包清單</a>
       </nav>
       <div class="nav-actions">
+        <button class="btn-icon" id="themeToggleBtn" aria-label="切換深色或淺色主題" title="切換主題">
+          <span id="themeIcon">🌙</span>
+        </button>
         <button class="btn-icon" id="openSavedBtn" aria-label="開啟收藏清單">
           <span>♡ 收藏</span>
           <span class="badge" id="savedCount">0</span>
@@ -39,15 +48,15 @@
 
   <!-- Hero 區塊 -->
   <section class="hero" id="top">
-    <div class="hero-bg">
+    <div class="hero-bg" id="heroParallax">
       <img src="images/hero-kyoto.svg" alt="京都古寺與楓紅夕陽" />
       <div class="hero-overlay"></div>
     </div>
     <div class="container hero-content">
-      <p class="eyebrow">CURATED SLOW TRAVEL · 2026 SEASON</p>
-      <h1>把時間留給風景，<br />遇見世界的另一種節奏。</h1>
+      <p class="eyebrow">INTERACTIVE SLOW TRAVEL · 2026 SEASON</p>
+      <h1>把時間留給風景，<br />用互動打造你的專屬旅程。</h1>
       <p class="hero-subtitle">
-        從京都古寺的暮色、愛琴海的白色懸崖，到阿爾卑斯的翠綠湖畔與台灣東北角的晨霧山城，為你精選不趕路的深度旅程。
+        在地圖上探索靈感、測出你的旅行人格、拖曳編排每日行程，再即時試算預算與行前清單——讓出發前的每一刻都充滿期待。
       </p>
 
       <!-- 快速搜尋列 -->
@@ -81,13 +90,119 @@
       <div class="hero-stats">
         <div><strong>120+</strong><span>私房路線</span></div>
         <div><strong>4.9 ★</strong><span>旅人滿意度</span></div>
-        <div><strong>100%</strong><span>彈性客製</span></div>
+        <div><strong>5 大</strong><span>互動規劃工具</span></div>
       </div>
     </div>
   </section>
 
-  <!-- 精選目的地 -->
-  <section class="section" id="destinations">
+  <!-- 1. 互動式探索地圖 -->
+  <section class="section reveal" id="explore-map">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">INTERACTIVE WORLD MAP</p>
+          <h2>互動式探索地圖</h2>
+        </div>
+        <div class="map-controls">
+          <button type="button" class="btn-outline btn-sm" id="mapZoomIn">＋ 放大</button>
+          <button type="button" class="btn-outline btn-sm" id="mapZoomOut">－ 縮小</button>
+          <button type="button" class="btn-outline btn-sm" id="mapReset">↺ 重設視角</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-stage" id="mapStage">
+          <div class="map-canvas" id="mapCanvas">
+            <svg viewBox="0 0 900 460" class="world-svg" aria-label="互動式旅遊探索地圖">
+              <defs>
+                <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--map-ocean-1)" />
+                  <stop offset="100%" stop-color="var(--map-ocean-2)" />
+                </linearGradient>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+                  <feMerge>
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <rect width="900" height="460" rx="18" fill="url(#oceanGrad)" />
+
+              <!-- 經緯格線 -->
+              <g class="map-grid" opacity="0.22">
+                <line x1="0" y1="115" x2="900" y2="115" stroke="var(--accent)" stroke-dasharray="4 6" />
+                <line x1="0" y1="230" x2="900" y2="230" stroke="var(--accent)" stroke-dasharray="4 6" />
+                <line x1="0" y1="345" x2="900" y2="345" stroke="var(--accent)" stroke-dasharray="4 6" />
+                <line x1="225" y1="0" x2="225" y2="460" stroke="var(--accent)" stroke-dasharray="4 6" />
+                <line x1="450" y1="0" x2="450" y2="460" stroke="var(--accent)" stroke-dasharray="4 6" />
+                <line x1="675" y1="0" x2="675" y2="460" stroke="var(--accent)" stroke-dasharray="4 6" />
+              </g>
+
+              <!-- 風格化歐亞陸塊輪廓 -->
+              <g class="map-land">
+                <!-- 歐洲 -->
+                <path d="M120,145 Q155,95 215,105 L265,90 Q310,105 320,145 L295,185 Q265,200 245,220 L210,210 Q180,225 160,205 L125,185 Z" />
+                <!-- 地中海與巴爾幹半島 -->
+                <path d="M235,212 Q265,215 288,235 L278,265 Q255,260 242,245 Z" />
+                <!-- 亞洲大陸 -->
+                <path d="M320,125 Q410,80 530,95 Q645,105 725,145 L750,205 Q710,255 660,275 L595,295 Q540,285 505,250 L445,255 Q385,245 340,210 L315,175 Z" />
+                <!-- 日本列島 -->
+                <path d="M768,180 Q790,190 785,225 Q772,245 752,250 Q745,235 760,210 Z" />
+                <!-- 台灣 -->
+                <ellipse cx="718" cy="292" rx="8" ry="15" transform="rotate(15 718 292)" />
+                <!-- 東南亞群島點綴 -->
+                <path d="M625,318 Q660,315 685,332 Q665,348 632,340 Z" opacity="0.7" />
+              </g>
+
+              <!-- 航線（從台灣出發的動態虛線） -->
+              <g class="map-routes">
+                <path id="route-kyoto" class="flight-route" d="M718,292 Q765,255 772,222" />
+                <path id="route-santorini" class="flight-route" d="M718,292 Q505,155 268,252" />
+                <path id="route-swiss" class="flight-route" d="M718,292 Q475,110 212,175" />
+                <path id="route-taiwan" class="flight-route" d="M718,292 Q728,280 718,292" />
+              </g>
+
+              <!-- 互動地標點 -->
+              <g class="map-pin" data-map-id="swiss" transform="translate(212, 175)">
+                <circle class="pin-pulse" r="18" />
+                <circle class="pin-core" r="7" filter="url(#glow)" />
+                <text y="-16" text-anchor="middle" class="pin-label">瑞士・格林德瓦</text>
+              </g>
+              <g class="map-pin" data-map-id="santorini" transform="translate(268, 252)">
+                <circle class="pin-pulse" r="18" />
+                <circle class="pin-core" r="7" filter="url(#glow)" />
+                <text y="24" text-anchor="middle" class="pin-label">希臘・聖托里尼</text>
+              </g>
+              <g class="map-pin" data-map-id="kyoto" transform="translate(772, 222)">
+                <circle class="pin-pulse" r="18" />
+                <circle class="pin-core" r="7" filter="url(#glow)" />
+                <text y="-16" text-anchor="middle" class="pin-label">日本・京都</text>
+              </g>
+              <g class="map-pin" data-map-id="taiwan" transform="translate(718, 292)">
+                <circle class="pin-pulse" r="18" />
+                <circle class="pin-core" r="7" filter="url(#glow)" />
+                <text y="26" text-anchor="middle" class="pin-label">台灣・東北角</text>
+              </g>
+            </svg>
+          </div>
+          <div class="map-quick-bar" id="mapQuickBar">
+            <button type="button" class="map-chip active" data-map-id="kyoto">🍁 京都</button>
+            <button type="button" class="map-chip" data-map-id="santorini">🌊 聖托里尼</button>
+            <button type="button" class="map-chip" data-map-id="swiss">🏔️ 格林德瓦</button>
+            <button type="button" class="map-chip" data-map-id="taiwan">🏮 九份東北角</button>
+          </div>
+        </div>
+
+        <aside class="map-info-card" id="mapInfoCard">
+          <!-- 由 app.js 動態更新 -->
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 精選目的地（含比較勾選功能） -->
+  <section class="section section-tinted reveal" id="destinations">
     <div class="container">
       <div class="section-header">
         <div>
@@ -109,8 +224,98 @@
     </div>
   </section>
 
+  <!-- 2. 旅遊人格與行程推薦測驗 -->
+  <section class="section reveal" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">TRAVEL PERSONALITY QUIZ</p>
+          <h2>測出你的專屬旅遊人格</h2>
+        </div>
+        <span class="muted" id="quizStepIndicator">第 1 / 4 題</span>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-progress-track">
+          <div class="quiz-progress-fill" id="quizProgressFill" style="width: 25%"></div>
+        </div>
+
+        <div id="quizQuestionView">
+          <h3 class="quiz-question" id="quizQuestionText"></h3>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-nav">
+            <button type="button" class="btn-outline btn-sm" id="quizPrevBtn" disabled>← 上一題</button>
+            <button type="button" class="btn-outline btn-sm" id="quizRestartInlineBtn">重新開始</button>
+          </div>
+        </div>
+
+        <div id="quizResultView" class="quiz-result hidden">
+          <!-- 由 app.js 渲染結果 -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 自由拖曳行程排程器 -->
+  <section class="section section-tinted reveal" id="itinerary-builder">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">DRAG & DROP ITINERARY BUILDER</p>
+          <h2>自由拖曳行程排程器</h2>
+        </div>
+        <div class="builder-toolbar">
+          <select id="builderDestSelect" aria-label="選擇排程目的地">
+            <option value="kyoto">日本・京都古都楓紅慢旅</option>
+            <option value="santorini">希臘・愛琴海藍白懸崖夕陽</option>
+            <option value="swiss">瑞士・阿爾卑斯翠湖與雪峰之夏</option>
+            <option value="taiwan">台灣・東北角晨霧與山海慢旅</option>
+          </select>
+          <button type="button" class="btn-outline btn-sm" id="builderResetBtn">↺ 重設預設</button>
+          <button type="button" class="btn-primary btn-sm" id="builderExportBtn">⬇ 匯出行程表</button>
+        </div>
+      </div>
+
+      <div class="builder-grid">
+        <div class="builder-list-wrap">
+          <div class="builder-hint">
+            <span>☰ 按住左側把手可上下拖曳排序，或點擊右側箭頭微調順序</span>
+            <strong id="builderCountLabel">共 5 個行程</strong>
+          </div>
+          <ul class="draggable-list" id="builderList">
+            <!-- 由 app.js 動態渲染 -->
+          </ul>
+        </div>
+
+        <form class="builder-add-card" id="builderAddForm">
+          <h3>＋ 新增自訂行程</h3>
+          <p class="muted">把私房咖啡廳、想逛的選物店或自由活動加入你的每日清單。</p>
+          <div class="form-field">
+            <label for="newStopDay">天數 / 時段</label>
+            <input type="text" id="newStopDay" placeholder="例如：Day 3 下午" required />
+          </div>
+          <div class="form-field">
+            <label for="newStopTitle">景點或活動名稱</label>
+            <input type="text" id="newStopTitle" placeholder="例如：鴨川畔手沖咖啡與散步" required />
+          </div>
+          <div class="form-field">
+            <label for="newStopTag">標籤分類</label>
+            <select id="newStopTag">
+              <option value="景點探索">景點探索</option>
+              <option value="在地美食">在地美食</option>
+              <option value="住宿體驗">住宿體驗</option>
+              <option value="交通移動">交通移動</option>
+              <option value="自由散步">自由散步</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary btn-full">加入行程清單</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- 互動行程預算規劃器 -->
-  <section class="section section-tinted" id="planner">
+  <section class="section reveal" id="planner">
     <div class="container">
       <div class="planner-grid">
         <div class="planner-intro">
@@ -180,58 +385,99 @@
     </div>
   </section>
 
-  <!-- 旅人誌與評價 -->
-  <section class="section" id="stories">
+  <!-- 4A. 旅人互動牆 -->
+  <section class="section section-tinted reveal" id="stories">
     <div class="container">
       <div class="section-header">
         <div>
-          <p class="section-kicker">TRAVELER STORIES</p>
-          <h2>旅人的真實回饋與私房筆記</h2>
+          <p class="section-kicker">TRAVELER COMMUNITY WALL</p>
+          <h2>旅人互動牆與真實評價</h2>
+        </div>
+        <div class="filter-tabs" id="storyFilterTabs">
+          <button class="tab active" data-story-dest="all">全部心得</button>
+          <button class="tab" data-story-dest="kyoto">京都</button>
+          <button class="tab" data-story-dest="santorini">聖托里尼</button>
+          <button class="tab" data-story-dest="swiss">瑞士</button>
+          <button class="tab" data-story-dest="taiwan">台灣東北角</button>
         </div>
       </div>
 
-      <div class="stories-grid">
-        <article class="story-card">
-          <div class="stars">★★★★★</div>
-          <p class="story-quote">「京都行程幫我們避開了清水寺人潮，清晨六點的嵐山竹林與懷石晚餐是這趟最難忘的回憶。」</p>
-          <div class="story-author">
-            <div class="avatar">林</div>
-            <div>
-              <strong>林怡君</strong>
-              <span>京都 6 日楓紅慢旅</span>
-            </div>
-          </div>
-        </article>
+      <div class="stories-grid" id="storiesGrid">
+        <!-- 由 app.js 動態渲染（支援按讚） -->
+      </div>
 
-        <article class="story-card">
-          <div class="stars">★★★★★</div>
-          <p class="story-quote">「瑞士火車通行證與少女峰山腳木屋銜接得天衣無縫，每天拉開窗簾就是雪山與草地，完全不想回家。」</p>
-          <div class="story-author">
-            <div class="avatar">陳</div>
-            <div>
-              <strong>陳柏宇</strong>
-              <span>瑞士阿爾卑斯 8 日</span>
-            </div>
+      <!-- 撰寫心得互動表單 -->
+      <form class="story-compose-card" id="storyForm">
+        <div class="compose-header">
+          <h3>✍️ 分享你的旅人筆記</h3>
+          <div class="star-picker" id="starPicker" aria-label="評分星等">
+            <button type="button" data-star="1" class="active">★</button>
+            <button type="button" data-star="2" class="active">★</button>
+            <button type="button" data-star="3" class="active">★</button>
+            <button type="button" data-star="4" class="active">★</button>
+            <button type="button" data-star="5" class="active">★</button>
           </div>
-        </article>
+        </div>
+        <div class="compose-grid">
+          <input type="text" id="storyAuthorInput" placeholder="你的暱稱（例如：林小安）" required />
+          <select id="storyDestInput">
+            <option value="kyoto">日本・京都慢旅</option>
+            <option value="santorini">希臘・聖托里尼</option>
+            <option value="swiss">瑞士・阿爾卑斯</option>
+            <option value="taiwan">台灣・九份東北角</option>
+          </select>
+          <input type="text" id="storyTripInput" placeholder="行程名稱（例如：京都 5 日賞楓）" required />
+        </div>
+        <div class="compose-bottom">
+          <input type="text" id="storyQuoteInput" placeholder="寫下這趟旅程最難忘的風景、美食或小秘訣..." required />
+          <button type="submit" class="btn-primary">發佈心得</button>
+        </div>
+      </form>
+    </div>
+  </section>
 
-        <article class="story-card">
-          <div class="stars">★★★★★</div>
-          <p class="story-quote">「原來台灣東北角也能玩得這麼有質感！傍晚在九份茶樓看海景、隔天走鼻頭角稜線步道，節奏剛剛好。」</p>
-          <div class="story-author">
-            <div class="avatar">張</div>
-            <div>
-              <strong>張雅婷</strong>
-              <span>九份東北角 3 日秘境</span>
-            </div>
-          </div>
-        </article>
+  <!-- 4B. 智慧行前打包清單 -->
+  <section class="section reveal" id="packing">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">SMART PACKING CHECKLIST</p>
+          <h2>行前互動打包清單</h2>
+        </div>
+        <div class="packing-toolbar">
+          <select id="packingDestSelect" aria-label="選擇打包目的地">
+            <option value="kyoto">日本・京都</option>
+            <option value="santorini">希臘・聖托里尼</option>
+            <option value="swiss">瑞士・格林德瓦</option>
+            <option value="taiwan">台灣・東北角</option>
+          </select>
+          <button type="button" class="btn-outline btn-sm" id="packingResetBtn">↺ 全部取消勾選</button>
+        </div>
+      </div>
+
+      <div class="packing-card">
+        <div class="packing-progress-header">
+          <span id="packingProgressText">已完成 0 / 0 項</span>
+          <strong id="packingPercent">0%</strong>
+        </div>
+        <div class="quiz-progress-track">
+          <div class="quiz-progress-fill" id="packingProgressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="packing-groups" id="packingGroups">
+          <!-- 由 app.js 動態渲染 -->
+        </div>
+
+        <form class="packing-add-form" id="packingAddForm">
+          <input type="text" id="packingNewItem" placeholder="新增自訂必帶物品（例如：底片相機、頸枕）..." required />
+          <button type="submit" class="btn-primary btn-sm">＋ 新增物品</button>
+        </form>
       </div>
     </div>
   </section>
 
   <!-- 客製化諮詢表單 -->
-  <section class="section section-dark" id="contact">
+  <section class="section section-dark reveal" id="contact">
     <div class="container contact-grid">
       <div>
         <p class="section-kicker light">TAILOR-MADE JOURNEY</p>
@@ -283,7 +529,7 @@
         <span class="brand-mark">✦</span>
         <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
       </div>
-      <p class="muted">© 2026 漫旅時光 Wanderlust Travel. Hosted on GitHub Pages.</p>
+      <p class="muted">© 2026 漫旅時光 Wanderlust Travel · Interactive Edition. Hosted on GitHub Pages.</p>
     </div>
   </footer>
 
@@ -310,8 +556,33 @@
 
         <div class="modal-footer">
           <button class="btn-outline" id="modalSaveBtn">♡ 加入收藏</button>
+          <button class="btn-outline" id="modalBuilderBtn">✎ 帶入拖曳排程</button>
           <button class="btn-primary" id="modalPlanBtn">用規劃器估算預算</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 行程比較浮動列 -->
+  <div class="compare-dock hidden" id="compareDock">
+    <div class="compare-dock-info">
+      <strong>⚖ 行程比較</strong>
+      <span id="compareDockNames">已選擇 0 個行程</span>
+    </div>
+    <div class="compare-dock-actions">
+      <button type="button" class="btn-outline btn-sm" id="clearCompareBtn">清除</button>
+      <button type="button" class="btn-primary btn-sm" id="openCompareModalBtn">開始比較</button>
+    </div>
+  </div>
+
+  <!-- 行程比較 Modal -->
+  <div class="modal-backdrop hidden" id="compareModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <button class="modal-close" id="closeCompareModalBtn" aria-label="關閉比較視窗">✕</button>
+      <div class="modal-body">
+        <p class="section-kicker">SIDE-BY-SIDE COMPARISON</p>
+        <h3>目的地並排比較</h3>
+        <div class="compare-table-wrap" id="compareTableWrap"></div>
       </div>
     </div>
   </div>
