@@ -1915,3 +1915,66 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* 獨立旅人牆頁面與主頁導流橫幅 */
+.nav-links a.nav-active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.subpage-hero {
+  padding: 7.5rem 0 3.2rem;
+  background: linear-gradient(135deg, var(--surface-tint) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.subpage-hero h1 {
+  font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+  margin-bottom: 0.75rem;
+}
+
+.subpage-subtitle {
+  max-width: 640px;
+  margin: 0 0 1.75rem;
+}
+
+.stories-stats-bar {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.8rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.stat-pill strong {
+  font-family: "Noto Serif TC", serif;
+  font-size: 1.35rem;
+  color: var(--accent-dark);
+}
+
+.stat-pill span {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.stories-cta-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}

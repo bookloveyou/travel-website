@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223-2" />
+  <link rel="stylesheet" href="styles.css?v=20261223-6" />
 </head>
 <body>
   <!-- 捲動閱讀進度條 -->
@@ -27,7 +27,7 @@
         <a href="#quiz">旅遊測驗</a>
         <a href="#itinerary-builder">拖曳排程</a>
         <a href="#planner">預算規劃</a>
-        <a href="#stories">旅人牆</a>
+        <a href="stories.html">旅人牆</a>
         <a href="#packing">打包清單</a>
       </nav>
       <div class="nav-actions">
@@ -385,54 +385,19 @@
     </div>
   </section>
 
-  <!-- 4A. 旅人互動牆 -->
-  <section class="section section-tinted reveal" id="stories">
+  <!-- 4A. 旅人互動牆入口橫幅（獨立頁面） -->
+  <section class="section section-tinted reveal" id="stories-entry">
     <div class="container">
-      <div class="section-header">
+      <div class="stories-cta-banner">
         <div>
           <p class="section-kicker">TRAVELER COMMUNITY WALL · ☁️ CLOUDFLARE D1 雲端同步</p>
           <h2>旅人互動牆與真實評價</h2>
+          <p class="muted" style="margin: 0.4rem 0 0;">
+            獨立頁面完整瀏覽各目的地旅人的真實心得、即時按讚互動，並將你的旅程筆記存進雲端資料庫。
+          </p>
         </div>
-        <div class="filter-tabs" id="storyFilterTabs">
-          <button class="tab active" data-story-dest="all">全部心得</button>
-          <button class="tab" data-story-dest="kyoto">京都</button>
-          <button class="tab" data-story-dest="santorini">聖托里尼</button>
-          <button class="tab" data-story-dest="swiss">瑞士</button>
-          <button class="tab" data-story-dest="taiwan">台灣東北角</button>
-        </div>
+        <a href="stories.html" class="btn-primary">前往旅人互動牆 →</a>
       </div>
-
-      <div class="stories-grid" id="storiesGrid">
-        <!-- 由 app.js 動態渲染（支援按讚） -->
-      </div>
-
-      <!-- 撰寫心得互動表單 -->
-      <form class="story-compose-card" id="storyForm">
-        <div class="compose-header">
-          <h3>✍️ 分享你的旅人筆記</h3>
-          <div class="star-picker" id="starPicker" aria-label="評分星等">
-            <button type="button" data-star="1" class="active">★</button>
-            <button type="button" data-star="2" class="active">★</button>
-            <button type="button" data-star="3" class="active">★</button>
-            <button type="button" data-star="4" class="active">★</button>
-            <button type="button" data-star="5" class="active">★</button>
-          </div>
-        </div>
-        <div class="compose-grid">
-          <input type="text" id="storyAuthorInput" placeholder="你的暱稱（例如：林小安）" required />
-          <select id="storyDestInput">
-            <option value="kyoto">日本・京都慢旅</option>
-            <option value="santorini">希臘・聖托里尼</option>
-            <option value="swiss">瑞士・阿爾卑斯</option>
-            <option value="taiwan">台灣・九份東北角</option>
-          </select>
-          <input type="text" id="storyTripInput" placeholder="行程名稱（例如：京都 5 日賞楓）" required />
-        </div>
-        <div class="compose-bottom">
-          <input type="text" id="storyQuoteInput" placeholder="寫下這趟旅程最難忘的風景、美食或小秘訣..." required />
-          <button type="submit" class="btn-primary">發佈心得</button>
-        </div>
-      </form>
     </div>
   </section>
 
@@ -601,6 +566,6 @@
   <!-- Toast 通知 -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="app.js?v=20261223-5"></script>
+  <script src="app.js?v=20261223-6"></script>
 </body>
 </html>

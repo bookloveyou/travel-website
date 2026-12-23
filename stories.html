@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旅人互動牆與真實評價 — 漫旅時光 WANDERLUST</title>
+  <meta name="description" content="閱讀來自京都、聖托里尼、瑞士阿爾卑斯與台灣東北角旅人的真實心得與評價，並透過 Cloudflare D1 雲端資料庫即時分享你的旅程故事。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261223-6" />
+</head>
+<body class="subpage">
+  <!-- 捲動閱讀進度條 -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 導覽列 -->
+  <header class="navbar scrolled" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html#explore-map">探索地圖</a>
+        <a href="index.html#destinations">精選目的地</a>
+        <a href="index.html#quiz">旅遊測驗</a>
+        <a href="index.html#itinerary-builder">拖曳排程</a>
+        <a href="index.html#planner">預算規劃</a>
+        <a href="stories.html" class="nav-active">旅人牆</a>
+        <a href="index.html#packing">打包清單</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-icon" id="themeToggleBtn" aria-label="切換深色或淺色主題" title="切換主題">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <a href="index.html" class="btn-primary btn-sm">← 回到主頁</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="開啟選單">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 子頁頁首橫幅 -->
+  <section class="subpage-hero">
+    <div class="container">
+      <p class="section-kicker">TRAVELER COMMUNITY WALL · ☁️ CLOUDFLARE D1 雲端即時同步</p>
+      <h1>旅人互動牆與真實評價</h1>
+      <p class="muted subpage-subtitle">
+        每一則心得與按讚都會即時儲存在雲端資料庫，與全球旅人共享最真實的風景、美食與慢旅秘訣。
+      </p>
+      <div class="stories-stats-bar">
+        <div class="stat-pill">
+          <strong id="statStoryCount">-</strong>
+          <span>則雲端旅人筆記</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="statAvgRating">- ★</strong>
+          <span>平均滿意度</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="statTotalLikes">-</strong>
+          <span>次累積按讚</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 旅人互動牆主內容 -->
+  <main class="section" id="stories">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">EXPLORE STORIES</p>
+          <h2>依目的地瀏覽旅人筆記</h2>
+        </div>
+        <div class="filter-tabs" id="storyFilterTabs">
+          <button class="tab active" data-story-dest="all">全部心得</button>
+          <button class="tab" data-story-dest="kyoto">京都</button>
+          <button class="tab" data-story-dest="santorini">聖托里尼</button>
+          <button class="tab" data-story-dest="swiss">瑞士</button>
+          <button class="tab" data-story-dest="taiwan">台灣東北角</button>
+        </div>
+      </div>
+
+      <div class="stories-grid" id="storiesGrid">
+        <p class="muted" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">正在從 Cloudflare D1 載入雲端旅人筆記...</p>
+      </div>
+
+      <!-- 撰寫心得互動表單 -->
+      <form class="story-compose-card" id="storyForm">
+        <div class="compose-header">
+          <div>
+            <h3>✍️ 分享你的旅人筆記</h3>
+            <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.86rem;">送出後將即時寫入 Cloudflare D1 雲端資料庫並公開顯示。</p>
+          </div>
+          <div class="star-picker" id="starPicker" aria-label="評分星等">
+            <button type="button" data-star="1" class="active">★</button>
+            <button type="button" data-star="2" class="active">★</button>
+            <button type="button" data-star="3" class="active">★</button>
+            <button type="button" data-star="4" class="active">★</button>
+            <button type="button" data-star="5" class="active">★</button>
+          </div>
+        </div>
+        <div class="compose-grid">
+          <input type="text" id="storyAuthorInput" placeholder="你的暱稱（例如：林小安）" required maxlength="30" />
+          <select id="storyDestInput">
+            <option value="kyoto">日本・京都慢旅</option>
+            <option value="santorini">希臘・聖托里尼</option>
+            <option value="swiss">瑞士・阿爾卑斯</option>
+            <option value="taiwan">台灣・九份東北角</option>
+          </select>
+          <input type="text" id="storyTripInput" placeholder="行程名稱（例如：京都 5 日賞楓）" required maxlength="50" />
+        </div>
+        <div class="compose-bottom">
+          <input type="text" id="storyQuoteInput" placeholder="寫下這趟旅程最難忘的風景、美食或小秘訣..." required maxlength="300" />
+          <button type="submit" class="btn-primary">發佈心得</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
+      </a>
+      <p class="muted">© 2026 漫旅時光 Wanderlust Travel · Powered by GitHub Pages + Cloudflare D1.</p>
+    </div>
+  </footer>
+
+  <!-- Toast 通知 -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="stories.js?v=20261223-6"></script>
+</body>
+</html>
