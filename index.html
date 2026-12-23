@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261223-2" />
 </head>
 <body>
   <!-- 捲動閱讀進度條 -->
@@ -116,8 +116,8 @@
             <svg viewBox="0 0 900 460" class="world-svg" aria-label="互動式旅遊探索地圖">
               <defs>
                 <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="var(--map-ocean-1)" />
-                  <stop offset="100%" stop-color="var(--map-ocean-2)" />
+                  <stop offset="0%" class="ocean-stop-1" stop-color="#d8f0f6" />
+                  <stop offset="100%" class="ocean-stop-2" stop-color="#e7f5ee" />
                 </linearGradient>
                 <filter id="glow">
                   <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
@@ -130,17 +130,17 @@
               <rect width="900" height="460" rx="18" fill="url(#oceanGrad)" />
 
               <!-- 經緯格線 -->
-              <g class="map-grid" opacity="0.22">
-                <line x1="0" y1="115" x2="900" y2="115" stroke="var(--accent)" stroke-dasharray="4 6" />
-                <line x1="0" y1="230" x2="900" y2="230" stroke="var(--accent)" stroke-dasharray="4 6" />
-                <line x1="0" y1="345" x2="900" y2="345" stroke="var(--accent)" stroke-dasharray="4 6" />
-                <line x1="225" y1="0" x2="225" y2="460" stroke="var(--accent)" stroke-dasharray="4 6" />
-                <line x1="450" y1="0" x2="450" y2="460" stroke="var(--accent)" stroke-dasharray="4 6" />
-                <line x1="675" y1="0" x2="675" y2="460" stroke="var(--accent)" stroke-dasharray="4 6" />
+              <g class="map-grid" opacity="0.26">
+                <line x1="0" y1="115" x2="900" y2="115" stroke="#2d9da6" stroke-dasharray="4 6" />
+                <line x1="0" y1="230" x2="900" y2="230" stroke="#2d9da6" stroke-dasharray="4 6" />
+                <line x1="0" y1="345" x2="900" y2="345" stroke="#2d9da6" stroke-dasharray="4 6" />
+                <line x1="225" y1="0" x2="225" y2="460" stroke="#2d9da6" stroke-dasharray="4 6" />
+                <line x1="450" y1="0" x2="450" y2="460" stroke="#2d9da6" stroke-dasharray="4 6" />
+                <line x1="675" y1="0" x2="675" y2="460" stroke="#2d9da6" stroke-dasharray="4 6" />
               </g>
 
               <!-- 風格化歐亞陸塊輪廓 -->
-              <g class="map-land">
+              <g class="map-land" fill="#b8dfd9" stroke="#7fb9b5" stroke-width="1.5">
                 <!-- 歐洲 -->
                 <path d="M120,145 Q155,95 215,105 L265,90 Q310,105 320,145 L295,185 Q265,200 245,220 L210,210 Q180,225 160,205 L125,185 Z" />
                 <!-- 地中海與巴爾幹半島 -->
@@ -157,32 +157,32 @@
 
               <!-- 航線（從台灣出發的動態虛線） -->
               <g class="map-routes">
-                <path id="route-kyoto" class="flight-route" d="M718,292 Q765,255 772,222" />
-                <path id="route-santorini" class="flight-route" d="M718,292 Q505,155 268,252" />
-                <path id="route-swiss" class="flight-route" d="M718,292 Q475,110 212,175" />
-                <path id="route-taiwan" class="flight-route" d="M718,292 Q728,280 718,292" />
+                <path id="route-kyoto" class="flight-route" fill="none" stroke="#2d9da6" stroke-width="2.5" stroke-dasharray="6 6" d="M718,292 Q765,255 772,222" />
+                <path id="route-santorini" class="flight-route" fill="none" stroke="#2d9da6" stroke-width="2.5" stroke-dasharray="6 6" d="M718,292 Q505,155 268,252" />
+                <path id="route-swiss" class="flight-route" fill="none" stroke="#2d9da6" stroke-width="2.5" stroke-dasharray="6 6" d="M718,292 Q475,110 212,175" />
+                <path id="route-taiwan" class="flight-route" fill="none" stroke="#2d9da6" stroke-width="2.5" stroke-dasharray="6 6" d="M718,292 Q728,280 718,292" />
               </g>
 
               <!-- 互動地標點 -->
               <g class="map-pin" data-map-id="swiss" transform="translate(212, 175)">
-                <circle class="pin-pulse" r="18" />
-                <circle class="pin-core" r="7" filter="url(#glow)" />
-                <text y="-16" text-anchor="middle" class="pin-label">瑞士・格林德瓦</text>
+                <circle class="pin-pulse" r="18" fill="#2d9da6" opacity="0.25" />
+                <circle class="pin-core" r="7" fill="#2d9da6" stroke="#ffffff" stroke-width="2.2" filter="url(#glow)" />
+                <text y="-16" text-anchor="middle" class="pin-label" fill="#1f3b4d">瑞士・格林德瓦</text>
               </g>
               <g class="map-pin" data-map-id="santorini" transform="translate(268, 252)">
-                <circle class="pin-pulse" r="18" />
-                <circle class="pin-core" r="7" filter="url(#glow)" />
-                <text y="24" text-anchor="middle" class="pin-label">希臘・聖托里尼</text>
+                <circle class="pin-pulse" r="18" fill="#2d9da6" opacity="0.25" />
+                <circle class="pin-core" r="7" fill="#2d9da6" stroke="#ffffff" stroke-width="2.2" filter="url(#glow)" />
+                <text y="24" text-anchor="middle" class="pin-label" fill="#1f3b4d">希臘・聖托里尼</text>
               </g>
               <g class="map-pin" data-map-id="kyoto" transform="translate(772, 222)">
-                <circle class="pin-pulse" r="18" />
-                <circle class="pin-core" r="7" filter="url(#glow)" />
-                <text y="-16" text-anchor="middle" class="pin-label">日本・京都</text>
+                <circle class="pin-pulse" r="18" fill="#2d9da6" opacity="0.25" />
+                <circle class="pin-core" r="7" fill="#2d9da6" stroke="#ffffff" stroke-width="2.2" filter="url(#glow)" />
+                <text y="-16" text-anchor="middle" class="pin-label" fill="#1f3b4d">日本・京都</text>
               </g>
               <g class="map-pin" data-map-id="taiwan" transform="translate(718, 292)">
-                <circle class="pin-pulse" r="18" />
-                <circle class="pin-core" r="7" filter="url(#glow)" />
-                <text y="26" text-anchor="middle" class="pin-label">台灣・東北角</text>
+                <circle class="pin-pulse" r="18" fill="#2d9da6" opacity="0.25" />
+                <circle class="pin-core" r="7" fill="#2d9da6" stroke="#ffffff" stroke-width="2.2" filter="url(#glow)" />
+                <text y="26" text-anchor="middle" class="pin-label" fill="#1f3b4d">台灣・東北角</text>
               </g>
             </svg>
           </div>
@@ -601,6 +601,6 @@
   <!-- Toast 通知 -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261223-2"></script>
 </body>
 </html>

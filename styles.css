@@ -1217,6 +1217,14 @@ a {
   transform-origin: center center;
 }
 
+.ocean-stop-1 {
+  stop-color: var(--map-ocean-1);
+}
+
+.ocean-stop-2 {
+  stop-color: var(--map-ocean-2);
+}
+
 .map-land path,
 .map-land ellipse {
   fill: var(--map-land);
