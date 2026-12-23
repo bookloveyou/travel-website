@@ -14,7 +14,7 @@ const DESTINATIONS = [
     baseDailyPerPerson: 9500,
     flightPerPerson: 14500,
     priceLabel: "NT$ 48,500 起",
-    image: "images/hero-kyoto.svg",
+    image: "images/hero-kyoto.webp",
     tags: ["古寺茶道", "溫泉旅宿", "京懷石"],
     description:
       "避開白天觀光人潮，清晨漫步嵐山竹林與東山石板小徑，入住百年町家改建的精品旅宿，在茶香與紅葉間感受千年古都的靜謐。",
