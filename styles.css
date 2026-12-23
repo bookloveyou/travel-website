@@ -1,17 +1,18 @@
 :root {
-  --bg: #faf8f5;
+  --bg: #f4fafb;
   --surface: #ffffff;
-  --surface-tint: #f2ede6;
-  --ink: #161b22;
-  --ink-muted: #5c6672;
-  --accent: #c86d44;
-  --accent-dark: #a85430;
-  --border: #e6dfd6;
-  --dark-bg: #151a21;
-  --dark-surface: #1f2630;
+  --surface-tint: #e7f5f2;
+  --ink: #1f3b4d;
+  --ink-muted: #567382;
+  --accent: #2d9da6;
+  --accent-dark: #21818a;
+  --sky: #4fa8d8;
+  --border: #d3e9e7;
+  --dark-bg: #dff2f8;
+  --dark-surface: #ffffff;
   --radius: 16px;
-  --shadow: 0 12px 32px rgba(20, 25, 31, 0.08);
-  --shadow-lg: 0 24px 60px rgba(20, 25, 31, 0.16);
+  --shadow: 0 12px 32px rgba(31, 95, 112, 0.08);
+  --shadow-lg: 0 24px 60px rgba(31, 95, 112, 0.14);
 }
 
 *, *::before, *::after {
@@ -73,11 +74,11 @@ a {
 }
 
 .navbar.scrolled {
-  background: rgba(250, 248, 245, 0.94);
+  background: rgba(244, 250, 251, 0.94);
   backdrop-filter: blur(12px);
   color: var(--ink);
   padding: 0.7rem 0;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 20px rgba(31, 95, 112, 0.08);
 }
 
 .nav-inner {
@@ -240,9 +241,9 @@ a {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(16, 21, 28, 0.56) 0%,
-    rgba(16, 21, 28, 0.42) 48%,
-    rgba(16, 21, 28, 0.78) 100%
+    rgba(28, 86, 116, 0.44) 0%,
+    rgba(35, 112, 128, 0.34) 48%,
+    rgba(26, 94, 102, 0.68) 100%
   );
 }
 
@@ -254,7 +255,7 @@ a {
   font-size: 0.78rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #f3c8ad;
+  color: #c8f3ec;
   margin: 0 0 1rem;
   font-weight: 600;
 }
@@ -347,12 +348,12 @@ a {
 }
 
 .section-tinted {
-  background: var(--surface-tint);
+  background: linear-gradient(180deg, #e8f6f5 0%, #edf7f0 100%);
 }
 
 .section-dark {
-  background: var(--dark-bg);
-  color: #fff;
+  background: linear-gradient(135deg, #dcedf8 0%, #dff4ec 100%);
+  color: var(--ink);
 }
 
 .section-kicker {
@@ -364,7 +365,7 @@ a {
 }
 
 .section-kicker.light {
-  color: #f0b392;
+  color: var(--accent-dark);
 }
 
 .section-header {
@@ -406,8 +407,8 @@ a {
 }
 
 .tab.active {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
@@ -453,7 +454,7 @@ a {
 
 .pill {
   display: inline-block;
-  background: rgba(20, 25, 31, 0.78);
+  background: rgba(33, 129, 138, 0.84);
   color: #fff;
   backdrop-filter: blur(6px);
   padding: 0.25rem 0.75rem;
@@ -624,8 +625,8 @@ a {
 }
 
 .tier-btn.active {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
@@ -752,7 +753,7 @@ a {
 }
 
 .dark-muted {
-  color: rgba(255, 255, 255, 0.76);
+  color: var(--ink-muted);
   margin-bottom: 1.6rem;
 }
 
@@ -761,14 +762,16 @@ a {
   flex-direction: column;
   gap: 0.65rem;
   font-size: 0.95rem;
-  color: #f3c8ad;
+  color: var(--accent-dark);
+  font-weight: 500;
 }
 
 .contact-form {
-  background: var(--dark-surface);
+  background: var(--surface);
   padding: 2rem;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
 }
 
 .form-row {
@@ -784,7 +787,8 @@ a {
 .form-field label {
   display: block;
   font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--ink);
+  font-weight: 500;
   margin-bottom: 0.35rem;
 }
 
@@ -793,9 +797,9 @@ a {
   width: 100%;
   padding: 0.72rem 0.95rem;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  border: 1px solid var(--border);
+  background: #f8fcfc;
+  color: var(--ink);
   font-family: inherit;
   font-size: 0.94rem;
   outline: none;
