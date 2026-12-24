@@ -266,7 +266,7 @@ let currentTier = "boutique";
 let activeModalId = null;
 let savedIds = JSON.parse(localStorage.getItem("wanderlust_saved") || "[]");
 let compareIds = [];
-let activeMapId = "kyoto";
+let activeMapId = null;
 let activeMapRegion = "all";
 let mapScale = 1;
 
@@ -417,7 +417,7 @@ function initScrollEffects() {
 }
 
 // =========================================================
-// 1. 互動式探索地圖（完全依 Cloudflare D1 景點資料庫動態產生）
+// 1. 互動式探索地圖（初始保持乾淨，點擊景點後顯示出發地、目的地與紅色航線）
 // =========================================================
 function buildDynamicMap() {
   const pinsLayer = document.getElementById("mapPinsLayer");
@@ -435,72 +435,15 @@ function buildDynamicMap() {
     heading.textContent = `互動式探索地圖（共 ${visibleDests.length} 個雲端景點）`;
   }
 
-  // 若目前選中的景點不在篩選清單內，自動切到第一個
-  if (visibleDests.length > 0 && !visibleDests.some((d) => d.id === activeMapId)) {
-    activeMapId = visibleDests[0].id;
+  // 若目前選中的景點不在篩選清單內，清除選取恢復乾淨地圖
+  if (activeMapId && !visibleDests.some((d) => d.id === activeMapId)) {
+    activeMapId = null;
   }
 
-  // 台灣出發基準點 (819, 250)
-  const originX = 819;
-  const originY = 250;
-  const svgNS = "http://www.w3.org/2000/svg";
-
-  routesLayer.innerHTML = "";
-  pinsLayer.innerHTML = "";
+  // 動態產生下方快速導覽按鈕
   quickBar.innerHTML = "";
-
-  visibleDests.forEach((d, idx) => {
-    const { x, y } = getMapXY(d, idx);
+  visibleDests.forEach((d) => {
     const isActive = d.id === activeMapId;
-
-    // 1. 動態產生弧線航線
-    const midX = Math.round((originX + x) / 2);
-    const dist = Math.hypot(x - originX, y - originY);
-    const curveLift = Math.min(110, Math.max(22, dist * 0.25));
-    const midY = Math.max(18, Math.round(Math.min(originY, y) - curveLift));
-
-    const path = document.createElementNS(svgNS, "path");
-    path.setAttribute("id", `route-${d.id}`);
-    path.setAttribute("class", `flight-route ${isActive ? "active" : ""}`);
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", isActive ? "#ff1f1f" : "#e03131");
-    path.setAttribute("stroke-width", isActive ? "3.4" : "2");
-    path.setAttribute("stroke-dasharray", "6 6");
-    path.setAttribute("d", `M${originX},${originY} Q${midX},${midY} ${x},${y}`);
-    routesLayer.appendChild(path);
-
-    // 2. 動態產生互動地標圓點
-    const g = document.createElementNS(svgNS, "g");
-    g.setAttribute("class", `map-pin ${isActive ? "active" : ""}`);
-    g.setAttribute("data-map-id", d.id);
-    g.setAttribute("transform", `translate(${x}, ${y})`);
-
-    const pulse = document.createElementNS(svgNS, "circle");
-    pulse.setAttribute("class", "pin-pulse");
-    pulse.setAttribute("r", isActive ? "17" : "11");
-    pulse.setAttribute("fill", isActive ? "#d9483b" : "#1f7a8c");
-    pulse.setAttribute("opacity", "0.32");
-
-    const core = document.createElementNS(svgNS, "circle");
-    core.setAttribute("class", "pin-core");
-    core.setAttribute("r", isActive ? "7.5" : "5.5");
-    core.setAttribute("fill", isActive ? "#d9483b" : "#1f7a8c");
-    core.setAttribute("stroke", "#ffffff");
-    core.setAttribute("stroke-width", "2.2");
-    core.setAttribute("filter", "url(#glow)");
-
-    const label = document.createElementNS(svgNS, "text");
-    label.setAttribute("y", y < 60 ? "22" : "-13");
-    label.setAttribute("text-anchor", "middle");
-    label.setAttribute("class", "pin-label");
-    label.textContent = getShortLabel(d);
-
-    g.appendChild(pulse);
-    g.appendChild(core);
-    g.appendChild(label);
-    pinsLayer.appendChild(g);
-
-    // 3. 動態產生下方快速導覽按鈕
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = `map-chip ${isActive ? "active" : ""}`;
@@ -509,42 +452,136 @@ function buildDynamicMap() {
     quickBar.appendChild(chip);
   });
 
-  if (visibleDests.length > 0) {
-    renderMapInfo(activeMapId);
-  }
+  renderSelectedMapRoute(activeMapId);
+  renderMapInfo(activeMapId);
+}
+
+function renderSelectedMapRoute(id) {
+  const pinsLayer = document.getElementById("mapPinsLayer");
+  const routesLayer = document.getElementById("mapRoutesLayer");
+  if (!pinsLayer || !routesLayer) return;
+
+  routesLayer.innerHTML = "";
+  pinsLayer.innerHTML = "";
+
+  if (!id) return;
+
+  const idx = DESTINATIONS.findIndex((item) => item.id === id);
+  if (idx < 0) return;
+  const d = DESTINATIONS[idx];
+  const { x, y } = getMapXY(d, idx);
+
+  // 台灣出發基準點 (819, 250)
+  const originX = 819;
+  const originY = 250;
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  // 1. 紅色動態虛線航線（樣式不變）
+  const midX = Math.round((originX + x) / 2);
+  const dist = Math.hypot(x - originX, y - originY);
+  const curveLift = Math.min(110, Math.max(22, dist * 0.25));
+  const midY = Math.max(18, Math.round(Math.min(originY, y) - curveLift));
+
+  const path = document.createElementNS(svgNS, "path");
+  path.setAttribute("id", `route-${d.id}`);
+  path.setAttribute("class", "flight-route active");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "#ff1f1f");
+  path.setAttribute("stroke-width", "3.4");
+  path.setAttribute("stroke-dasharray", "6 6");
+  path.setAttribute("d", `M${originX},${originY} Q${midX},${midY} ${x},${y}`);
+  routesLayer.appendChild(path);
+
+  // 2. 出發地圓圈圈（台灣，湖水綠 #1f7a8c）
+  const originGroup = document.createElementNS(svgNS, "g");
+  originGroup.setAttribute("class", "map-pin active");
+  originGroup.setAttribute("transform", `translate(${originX}, ${originY})`);
+
+  const originPulse = document.createElementNS(svgNS, "circle");
+  originPulse.setAttribute("class", "pin-pulse");
+  originPulse.setAttribute("r", "14");
+  originPulse.setAttribute("fill", "#1f7a8c");
+  originPulse.setAttribute("opacity", "0.32");
+
+  const originCore = document.createElementNS(svgNS, "circle");
+  originCore.setAttribute("class", "pin-core");
+  originCore.setAttribute("r", "6");
+  originCore.setAttribute("fill", "#1f7a8c");
+  originCore.setAttribute("stroke", "#ffffff");
+  originCore.setAttribute("stroke-width", "2.2");
+  originCore.setAttribute("filter", "url(#glow)");
+
+  const originLabel = document.createElementNS(svgNS, "text");
+  originLabel.setAttribute("y", "22");
+  originLabel.setAttribute("text-anchor", "middle");
+  originLabel.setAttribute("class", "pin-label");
+  originLabel.textContent = "出發・台灣";
+
+  originGroup.appendChild(originPulse);
+  originGroup.appendChild(originCore);
+  originGroup.appendChild(originLabel);
+  pinsLayer.appendChild(originGroup);
+
+  // 3. 目的地圓圈圈（珊瑚紅 #d9483b）
+  const destGroup = document.createElementNS(svgNS, "g");
+  destGroup.setAttribute("class", "map-pin active");
+  destGroup.setAttribute("data-map-id", d.id);
+  destGroup.setAttribute("transform", `translate(${x}, ${y})`);
+
+  const destPulse = document.createElementNS(svgNS, "circle");
+  destPulse.setAttribute("class", "pin-pulse");
+  destPulse.setAttribute("r", "17");
+  destPulse.setAttribute("fill", "#d9483b");
+  destPulse.setAttribute("opacity", "0.32");
+
+  const destCore = document.createElementNS(svgNS, "circle");
+  destCore.setAttribute("class", "pin-core");
+  destCore.setAttribute("r", "7.5");
+  destCore.setAttribute("fill", "#d9483b");
+  destCore.setAttribute("stroke", "#ffffff");
+  destCore.setAttribute("stroke-width", "2.2");
+  destCore.setAttribute("filter", "url(#glow)");
+
+  const destLabel = document.createElementNS(svgNS, "text");
+  destLabel.setAttribute("y", y < 60 ? "22" : "-13");
+  destLabel.setAttribute("text-anchor", "middle");
+  destLabel.setAttribute("class", "pin-label");
+  destLabel.textContent = getShortLabel(d);
+
+  destGroup.appendChild(destPulse);
+  destGroup.appendChild(destCore);
+  destGroup.appendChild(destLabel);
+  pinsLayer.appendChild(destGroup);
 }
 
 function renderMapInfo(id) {
   activeMapId = id;
-  const d = DESTINATIONS.find((item) => item.id === id) || DESTINATIONS[0];
-  if (!d) return;
-
-  document.querySelectorAll(".map-pin").forEach((pin) => {
-    const active = pin.dataset.mapId === id;
-    pin.classList.toggle("active", active);
-    const core = pin.querySelector(".pin-core");
-    const pulse = pin.querySelector(".pin-pulse");
-    if (core) {
-      core.setAttribute("r", active ? "7.5" : "5.5");
-      core.setAttribute("fill", active ? "#d9483b" : "#1f7a8c");
-    }
-    if (pulse) {
-      pulse.setAttribute("r", active ? "17" : "11");
-      pulse.setAttribute("fill", active ? "#d9483b" : "#1f7a8c");
-    }
-  });
   document.querySelectorAll(".map-chip").forEach((chip) => {
     chip.classList.toggle("active", chip.dataset.mapId === id);
   });
-  document.querySelectorAll(".flight-route").forEach((route) => {
-    const active = route.id === `route-${id}`;
-    route.classList.toggle("active", active);
-    route.setAttribute("stroke", active ? "#ff1f1f" : "#e03131");
-    route.setAttribute("stroke-width", active ? "3.4" : "2");
-  });
+
+  renderSelectedMapRoute(id);
 
   const card = document.getElementById("mapInfoCard");
   if (!card) return;
+
+  if (!id) {
+    card.innerHTML = `
+      <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding: 2rem 1rem; height:100%;">
+        <div style="font-size:2.4rem; margin-bottom:0.75rem;">🧭</div>
+        <h3>點選下方景點開始探索</h3>
+        <p class="muted" style="font-size:0.92rem; margin:0.5rem 0 1.25rem;">
+          點擊地圖下方任一景點按鈕，地圖將立刻標記<strong>出發地（台灣）</strong>與<strong>目的地</strong>，並自動聚焦放大顯示專屬紅色航線與行程資訊！
+        </p>
+        <a href="destinations.html" class="btn-outline btn-sm">瀏覽全部精選目的地 →</a>
+      </div>
+    `;
+    return;
+  }
+
+  const d = DESTINATIONS.find((item) => item.id === id);
+  if (!d) return;
+
   card.innerHTML = `
     <div>
       <img class="map-info-thumb" src="${escapeHTML(d.image)}" alt="${escapeHTML(d.title)}" />
@@ -656,6 +693,7 @@ document.getElementById("mapZoomOut").addEventListener("click", () => {
 document.getElementById("mapReset").addEventListener("click", () => {
   mapScale = 1;
   updateMapZoom(50, 50);
+  renderMapInfo(null);
   showToast("已重設地圖視角");
 });
 
