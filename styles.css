@@ -2484,3 +2484,20 @@ a {
   cursor: crosshair;
   display: block;
 }
+
+/* 旅人牆動態目的地篩選列 */
+.story-filter-select {
+  padding: 0.58rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  min-width: 240px;
+}
+
+.story-dynamic-tabs {
+  margin-top: -1rem;
+  margin-bottom: 1.85rem;
+}

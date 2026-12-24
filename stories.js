@@ -31,9 +31,108 @@ const DEFAULT_STORIES = [
 ];
 
 let storiesData = JSON.parse(localStorage.getItem("wanderlust_stories") || "null") || DEFAULT_STORIES;
+let destinationsData = JSON.parse(localStorage.getItem("wanderlust_destinations") || "[]");
 let likedStoryIds = JSON.parse(localStorage.getItem("wanderlust_liked_stories") || "[]");
 let activeStoryFilter = "all";
 let selectedRating = 5;
+
+const REGION_GROUP_LABELS = {
+  japan: "日本精選",
+  europe: "歐洲經典",
+  taiwan: "台灣秘境",
+  other: "世界精選",
+};
+
+function getShortDestLabel(dest) {
+  const parts = String(dest.location || dest.title).split("・");
+  const raw = (parts[1] || parts[0] || dest.title).split("&")[0].trim();
+  return raw.length > 8 ? raw.slice(0, 8) : raw;
+}
+
+function renderDynamicDestinationMenus() {
+  const selectInput = document.getElementById("storyDestInput");
+  const filterSelect = document.getElementById("storyDestFilterSelect");
+  const filterTabs = document.getElementById("storyFilterTabs");
+  if (!destinationsData.length) return;
+
+  // 統計各目的地的心得筆數
+  const countMap = {};
+  storiesData.forEach((s) => {
+    countMap[s.dest] = (countMap[s.dest] || 0) + 1;
+  });
+
+  // 1. 動態產生「分享你的旅人筆記」下拉選單（依區域分組）
+  if (selectInput) {
+    const prevVal = selectInput.value;
+    const groups = { japan: [], europe: [], taiwan: [], other: [] };
+    destinationsData.forEach((d) => {
+      const key = groups[d.region] ? d.region : "other";
+      groups[key].push(d);
+    });
+
+    selectInput.innerHTML = Object.entries(groups)
+      .filter(([, list]) => list.length > 0)
+      .map(
+        ([regionKey, list]) => `
+        <optgroup label="${escapeHTML(REGION_GROUP_LABELS[regionKey] || regionKey)}">
+          ${list
+            .map(
+              (d) =>
+                `<option value="${escapeHTML(d.id)}">${escapeHTML(d.location)} — ${escapeHTML(d.title)}</option>`
+            )
+            .join("")}
+        </optgroup>
+      `
+      )
+      .join("");
+
+    if (prevVal && destinationsData.some((d) => d.id === prevVal)) {
+      selectInput.value = prevVal;
+    }
+  }
+
+  // 2. 動態產生上方「全部目的地篩選下拉選單」
+  if (filterSelect) {
+    filterSelect.innerHTML =
+      `<option value="all">全部目的地（共 ${storiesData.length} 則心得）</option>` +
+      destinationsData
+        .map((d) => {
+          const cnt = countMap[d.id] || 0;
+          return `<option value="${escapeHTML(d.id)}">${escapeHTML(d.location)}（${cnt} 則）</option>`;
+        })
+        .join("");
+    filterSelect.value = activeStoryFilter;
+  }
+
+  // 3. 動態產生快速篩選標籤列（全部 + 資料庫中全部目的地短標籤）
+  if (filterTabs) {
+    filterTabs.innerHTML =
+      `<button class="tab ${activeStoryFilter === "all" ? "active" : ""}" data-story-dest="all">全部心得 (${storiesData.length})</button>` +
+      destinationsData
+        .map((d) => {
+          const cnt = countMap[d.id] || 0;
+          const badge = cnt > 0 ? ` (${cnt})` : "";
+          return `<button class="tab ${activeStoryFilter === d.id ? "active" : ""}" data-story-dest="${escapeHTML(d.id)}">${escapeHTML(getShortDestLabel(d))}${badge}</button>`;
+        })
+        .join("");
+  }
+}
+
+async function loadDestinationsForStories() {
+  try {
+    const res = await fetch(`${STORIES_API_BASE}/api/destinations`, { method: "GET" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.ok && Array.isArray(data.destinations) && data.destinations.length > 0) {
+      destinationsData = data.destinations;
+      localStorage.setItem("wanderlust_destinations", JSON.stringify(destinationsData));
+      renderDynamicDestinationMenus();
+    }
+  } catch (err) {
+    console.warn("無法從雲端載入景點清單，改用本機快取：", err);
+    renderDynamicDestinationMenus();
+  }
+}
 
 const toastEl = document.getElementById("toast");
 
@@ -97,6 +196,7 @@ function updateStats() {
 // 渲染旅人牆
 function renderStories() {
   updateStats();
+  renderDynamicDestinationMenus();
   const gridEl = document.getElementById("storiesGrid");
   const filtered =
     activeStoryFilter === "all"
@@ -153,13 +253,18 @@ async function loadStoriesFromCloud() {
   }
 }
 
-// 目的地篩選
+// 目的地篩選（標籤列與下拉選單雙向連動）
 document.getElementById("storyFilterTabs").addEventListener("click", (e) => {
   const btn = e.target.closest(".tab");
   if (!btn) return;
-  document.querySelectorAll("#storyFilterTabs .tab").forEach((t) => t.classList.remove("active"));
-  btn.classList.add("active");
   activeStoryFilter = btn.dataset.storyDest;
+  const sel = document.getElementById("storyDestFilterSelect");
+  if (sel) sel.value = activeStoryFilter;
+  renderStories();
+});
+
+document.getElementById("storyDestFilterSelect")?.addEventListener("change", (e) => {
+  activeStoryFilter = e.target.value;
   renderStories();
 });
 
@@ -296,5 +401,7 @@ document.getElementById("storyForm").addEventListener("submit", async (e) => {
 // Init
 initTheme();
 syncStoryComposePermission();
+renderDynamicDestinationMenus();
 renderStories();
+loadDestinationsForStories();
 loadStoriesFromCloud();

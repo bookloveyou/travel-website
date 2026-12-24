@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223-13" />
+  <link rel="stylesheet" href="styles.css?v=20261224-7" />
 </head>
 <body class="subpage">
   <!-- 捲動閱讀進度條 -->
@@ -71,16 +71,17 @@
     <div class="container">
       <div class="section-header">
         <div>
-          <p class="section-kicker">EXPLORE STORIES</p>
+          <p class="section-kicker">EXPLORE STORIES · ☁️ 依景點資料庫動態產生</p>
           <h2>依目的地瀏覽旅人筆記</h2>
         </div>
-        <div class="filter-tabs" id="storyFilterTabs">
-          <button class="tab active" data-story-dest="all">全部心得</button>
-          <button class="tab" data-story-dest="kyoto">京都</button>
-          <button class="tab" data-story-dest="santorini">聖托里尼</button>
-          <button class="tab" data-story-dest="swiss">瑞士</button>
-          <button class="tab" data-story-dest="taiwan">台灣東北角</button>
+        <div class="story-filter-controls">
+          <select id="storyDestFilterSelect" class="story-filter-select" aria-label="選擇目的地篩選旅人筆記">
+            <option value="all">全部目的地（載入中...）</option>
+          </select>
         </div>
+      </div>
+      <div class="filter-tabs story-dynamic-tabs" id="storyFilterTabs">
+        <button class="tab active" data-story-dest="all">全部心得</button>
       </div>
 
       <div class="stories-grid" id="storiesGrid">
@@ -115,11 +116,8 @@
         </div>
         <div class="compose-grid">
           <input type="text" id="storyAuthorInput" placeholder="你的暱稱（例如：林小安）" required maxlength="30" />
-          <select id="storyDestInput">
-            <option value="kyoto">日本・京都慢旅</option>
-            <option value="santorini">希臘・聖托里尼</option>
-            <option value="swiss">瑞士・阿爾卑斯</option>
-            <option value="taiwan">台灣・九份東北角</option>
+          <select id="storyDestInput" required>
+            <option value="">載入雲端景點清單中...</option>
           </select>
           <input type="text" id="storyTripInput" placeholder="行程名稱（例如：京都 5 日賞楓）" required maxlength="50" />
         </div>
@@ -145,7 +143,7 @@
   <!-- Toast 通知 -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="auth.js?v=20261223-13"></script>
-  <script src="stories.js?v=20261223-13"></script>
+  <script src="auth.js?v=20261224-7"></script>
+  <script src="stories.js?v=20261224-7"></script>
 </body>
 </html>
