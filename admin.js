@@ -544,6 +544,45 @@
     }
   });
 
-  document.getElementById("refreshAdminBtn").addEventListener("click", loadAdminData);
+  // 獨立頁面切換（每次只顯示一個管理功能頁面）
+  const VALID_ADMIN_PAGES = new Set(["overview", "destinations", "users", "stories"]);
+
+  function switchAdminPage(pageName, updateHash = true) {
+    const target = VALID_ADMIN_PAGES.has(pageName) ? pageName : "overview";
+    document.querySelectorAll(".admin-page").forEach((sec) => {
+      sec.classList.toggle("hidden", sec.dataset.adminSection !== target);
+    });
+    document.querySelectorAll(".admin-nav-item").forEach((link) => {
+      link.classList.toggle("nav-active", link.dataset.adminPage === target);
+    });
+    document.getElementById("navLinks")?.classList.remove("open");
+    if (updateHash && window.location.hash !== `#${target}`) {
+      history.replaceState(null, "", `#${target}`);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll(".admin-nav-item").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchAdminPage(link.dataset.adminPage);
+    });
+  });
+
+  document.querySelectorAll("[data-go-page]").forEach((btn) => {
+    btn.addEventListener("click", () => switchAdminPage(btn.dataset.goPage));
+  });
+
+  window.addEventListener("hashchange", () => {
+    const hashPage = window.location.hash.replace("#", "");
+    if (VALID_ADMIN_PAGES.has(hashPage)) {
+      switchAdminPage(hashPage, false);
+    }
+  });
+
+  const initHash = window.location.hash.replace("#", "");
+  switchAdminPage(VALID_ADMIN_PAGES.has(initHash) ? initHash : "overview", false);
+
+  document.getElementById("refreshAdminBtn")?.addEventListener("click", loadAdminData);
   window.addEventListener("wanderlust:authchange", loadAdminData);
 })();
