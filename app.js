@@ -463,8 +463,8 @@ function buildDynamicMap() {
     path.setAttribute("id", `route-${d.id}`);
     path.setAttribute("class", `flight-route ${isActive ? "active" : ""}`);
     path.setAttribute("fill", "none");
-    path.setAttribute("stroke", isActive ? "#d9483b" : "#1f7a8c");
-    path.setAttribute("stroke-width", isActive ? "3.2" : "1.8");
+    path.setAttribute("stroke", isActive ? "#ff1f1f" : "#e03131");
+    path.setAttribute("stroke-width", isActive ? "3.4" : "2");
     path.setAttribute("stroke-dasharray", "6 6");
     path.setAttribute("d", `M${originX},${originY} Q${midX},${midY} ${x},${y}`);
     routesLayer.appendChild(path);
@@ -539,8 +539,8 @@ function renderMapInfo(id) {
   document.querySelectorAll(".flight-route").forEach((route) => {
     const active = route.id === `route-${id}`;
     route.classList.toggle("active", active);
-    route.setAttribute("stroke", active ? "#d9483b" : "#1f7a8c");
-    route.setAttribute("stroke-width", active ? "3.2" : "1.8");
+    route.setAttribute("stroke", active ? "#ff1f1f" : "#e03131");
+    route.setAttribute("stroke-width", active ? "3.4" : "2");
   });
 
   const card = document.getElementById("mapInfoCard");
@@ -580,14 +580,48 @@ function renderMapInfo(id) {
   `;
 }
 
-function updateMapZoom() {
+function updateMapZoom(originXPercent = null, originYPercent = null) {
   const svg = document.querySelector(".world-svg");
-  if (svg) svg.style.transform = `scale(${mapScale})`;
+  if (!svg) return;
+  if (originXPercent !== null && originYPercent !== null) {
+    svg.style.transformOrigin = `${originXPercent}% ${originYPercent}%`;
+  }
+  svg.style.transform = `scale(${mapScale})`;
+  svg.classList.toggle("zoomed", mapScale > 1.05);
+}
+
+function focusZoomOnDest(id) {
+  const idx = DESTINATIONS.findIndex((d) => d.id === id);
+  if (idx < 0) return;
+  const { x, y } = getMapXY(DESTINATIONS[idx], idx);
+  const ox = Math.min(92, Math.max(8, (x / 1000) * 100));
+  const oy = Math.min(92, Math.max(8, (y / 590) * 100));
+  mapScale = Math.max(1.65, mapScale);
+  updateMapZoom(ox, oy);
 }
 
 document.getElementById("mapPinsLayer")?.addEventListener("click", (e) => {
   const pin = e.target.closest(".map-pin");
-  if (pin) renderMapInfo(pin.dataset.mapId);
+  if (!pin) return;
+  e.stopPropagation();
+  const id = pin.dataset.mapId;
+  renderMapInfo(id);
+  focusZoomOnDest(id);
+});
+
+document.getElementById("worldMapSvg")?.addEventListener("click", (e) => {
+  if (e.target.closest(".map-pin")) return;
+  const svg = e.currentTarget;
+  const rect = svg.getBoundingClientRect();
+  const ox = Math.min(95, Math.max(5, ((e.clientX - rect.left) / rect.width) * 100));
+  const oy = Math.min(95, Math.max(5, ((e.clientY - rect.top) / rect.height) * 100));
+  if (mapScale > 1.05) {
+    mapScale = 1;
+    updateMapZoom(50, 50);
+  } else {
+    mapScale = 1.65;
+    updateMapZoom(ox, oy);
+  }
 });
 
 document.getElementById("mapRegionTabs")?.addEventListener("click", (e) => {
@@ -596,27 +630,32 @@ document.getElementById("mapRegionTabs")?.addEventListener("click", (e) => {
   document.querySelectorAll("#mapRegionTabs .tab").forEach((t) => t.classList.remove("active"));
   btn.classList.add("active");
   activeMapRegion = btn.dataset.mapRegion;
+  mapScale = 1;
+  updateMapZoom(50, 50);
   buildDynamicMap();
 });
 
 document.getElementById("mapQuickBar").addEventListener("click", (e) => {
   const chip = e.target.closest(".map-chip");
-  if (chip) renderMapInfo(chip.dataset.mapId);
+  if (chip) {
+    renderMapInfo(chip.dataset.mapId);
+    focusZoomOnDest(chip.dataset.mapId);
+  }
 });
 
 document.getElementById("mapZoomIn").addEventListener("click", () => {
-  mapScale = Math.min(1.5, Number((mapScale + 0.15).toFixed(2)));
+  mapScale = Math.min(2.4, Number((mapScale + 0.25).toFixed(2)));
   updateMapZoom();
 });
 
 document.getElementById("mapZoomOut").addEventListener("click", () => {
-  mapScale = Math.max(0.85, Number((mapScale - 0.15).toFixed(2)));
+  mapScale = Math.max(1, Number((mapScale - 0.25).toFixed(2)));
   updateMapZoom();
 });
 
 document.getElementById("mapReset").addEventListener("click", () => {
   mapScale = 1;
-  updateMapZoom();
+  updateMapZoom(50, 50);
   showToast("已重設地圖視角");
 });
 
