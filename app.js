@@ -270,49 +270,49 @@ let activeMapId = "kyoto";
 let activeMapRegion = "all";
 let mapScale = 1;
 
-// 經緯度座標對照表（用於將 D1 資料庫景點投影至 1000x500 世界地圖）
-const DESTINATION_COORDS = {
-  kyoto: [35.01, 135.77],
-  santorini: [36.46, 25.38],
-  swiss: [46.62, 8.04],
-  taiwan: [25.11, 121.84],
-  okinawa: [26.7, 128.02],
-  hokkaido: [43.59, 142.46],
-  mtfuji: [35.51, 138.76],
-  kanazawa: [36.26, 136.9],
-  tokyo: [35.3, 139.48],
-  hallstatt: [47.56, 13.65],
-  amalfi: [40.63, 14.48],
-  paris: [48.86, 2.35],
-  iceland: [64.05, -16.18],
-  prague: [50.09, 14.42],
-  alishan: [23.51, 120.8],
-  sunmoonlake: [23.86, 120.92],
-  taroko: [24.16, 121.62],
-  queenstown: [-45.03, 168.66],
-  banff: [51.32, -116.19],
-  bali: [-8.51, 115.26],
+// 清晰版世界地圖 (1000x590) 精準像素座標對照表
+const DESTINATION_MAP_XY = {
+  // 台灣
+  taiwan: [821, 246],
+  sunmoonlake: [817, 253],
+  taroko: [821, 253],
+  alishan: [816, 258],
+  // 日本
+  hokkaido: [860, 183],
+  tokyo: [856, 211],
+  mtfuji: [852, 213],
+  kanazawa: [849, 207],
+  kyoto: [844, 218],
+  okinawa: [831, 238],
+  // 歐洲
+  iceland: [415, 118],
+  paris: [458, 173],
+  swiss: [476, 180],
+  prague: [492, 169],
+  hallstatt: [492, 179],
+  amalfi: [495, 202],
+  santorini: [522, 218],
+  // 世界精選
+  banff: [162, 152],
+  bali: [813, 379],
+  queenstown: [934, 492],
 };
 
 function getMapXY(dest, idx) {
-  let latLng = DESTINATION_COORDS[dest.id];
-  if (!latLng) {
-    // 對於管理者未來新增的自訂景點，依區域自動分配合理座標並避免重疊
-    const regionFallback = {
-      japan: [36.2, 138.2],
-      europe: [47.5, 10.5],
-      taiwan: [23.9, 121.0],
-      other: [15.0, 105.0],
-    };
-    const base = regionFallback[dest.region] || [20.0, 40.0];
-    const jitterLat = ((idx % 5) - 2) * 2.6;
-    const jitterLng = ((idx % 7) - 3) * 3.4;
-    latLng = [base[0] + jitterLat, base[1] + jitterLng];
-  }
-  const [lat, lng] = latLng;
-  const x = Math.round(((lng + 180) / 360) * 1000);
-  const y = Math.round(((90 - lat) / 180) * 500);
-  return { x, y };
+  const exact = DESTINATION_MAP_XY[dest.id];
+  if (exact) return { x: exact[0], y: exact[1] };
+
+  // 對於管理者未來在後台新增的自訂景點，依區域自動分配合理座標並避免重疊
+  const regionFallback = {
+    japan: [850, 210],
+    europe: [485, 182],
+    taiwan: [818, 252],
+    other: [760, 320],
+  };
+  const base = regionFallback[dest.region] || [520, 240];
+  const jitterX = ((idx % 5) - 2) * 14;
+  const jitterY = ((idx % 3) - 1) * 12;
+  return { x: base[0] + jitterX, y: base[1] + jitterY };
 }
 
 function getShortLabel(dest) {
@@ -440,9 +440,9 @@ function buildDynamicMap() {
     activeMapId = visibleDests[0].id;
   }
 
-  // 台灣出發基準點 (25.03, 121.56) -> (838, 180)
-  const originX = 838;
-  const originY = 180;
+  // 台灣出發基準點 (819, 250)
+  const originX = 819;
+  const originY = 250;
   const svgNS = "http://www.w3.org/2000/svg";
 
   routesLayer.innerHTML = "";
@@ -463,8 +463,8 @@ function buildDynamicMap() {
     path.setAttribute("id", `route-${d.id}`);
     path.setAttribute("class", `flight-route ${isActive ? "active" : ""}`);
     path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "#2d9da6");
-    path.setAttribute("stroke-width", isActive ? "2.8" : "1.8");
+    path.setAttribute("stroke", isActive ? "#d9483b" : "#1f7a8c");
+    path.setAttribute("stroke-width", isActive ? "3.2" : "1.8");
     path.setAttribute("stroke-dasharray", "6 6");
     path.setAttribute("d", `M${originX},${originY} Q${midX},${midY} ${x},${y}`);
     routesLayer.appendChild(path);
@@ -477,16 +477,16 @@ function buildDynamicMap() {
 
     const pulse = document.createElementNS(svgNS, "circle");
     pulse.setAttribute("class", "pin-pulse");
-    pulse.setAttribute("r", isActive ? "16" : "11");
-    pulse.setAttribute("fill", isActive ? "#e87a5d" : "#2d9da6");
-    pulse.setAttribute("opacity", "0.28");
+    pulse.setAttribute("r", isActive ? "17" : "11");
+    pulse.setAttribute("fill", isActive ? "#d9483b" : "#1f7a8c");
+    pulse.setAttribute("opacity", "0.32");
 
     const core = document.createElementNS(svgNS, "circle");
     core.setAttribute("class", "pin-core");
-    core.setAttribute("r", isActive ? "7" : "5.2");
-    core.setAttribute("fill", isActive ? "#e87a5d" : "#2d9da6");
+    core.setAttribute("r", isActive ? "7.5" : "5.5");
+    core.setAttribute("fill", isActive ? "#d9483b" : "#1f7a8c");
     core.setAttribute("stroke", "#ffffff");
-    core.setAttribute("stroke-width", "1.8");
+    core.setAttribute("stroke-width", "2.2");
     core.setAttribute("filter", "url(#glow)");
 
     const label = document.createElementNS(svgNS, "text");
@@ -525,12 +525,12 @@ function renderMapInfo(id) {
     const core = pin.querySelector(".pin-core");
     const pulse = pin.querySelector(".pin-pulse");
     if (core) {
-      core.setAttribute("r", active ? "7" : "5.2");
-      core.setAttribute("fill", active ? "#e87a5d" : "#2d9da6");
+      core.setAttribute("r", active ? "7.5" : "5.5");
+      core.setAttribute("fill", active ? "#d9483b" : "#1f7a8c");
     }
     if (pulse) {
-      pulse.setAttribute("r", active ? "16" : "11");
-      pulse.setAttribute("fill", active ? "#e87a5d" : "#2d9da6");
+      pulse.setAttribute("r", active ? "17" : "11");
+      pulse.setAttribute("fill", active ? "#d9483b" : "#1f7a8c");
     }
   });
   document.querySelectorAll(".map-chip").forEach((chip) => {
@@ -539,7 +539,8 @@ function renderMapInfo(id) {
   document.querySelectorAll(".flight-route").forEach((route) => {
     const active = route.id === `route-${id}`;
     route.classList.toggle("active", active);
-    route.setAttribute("stroke-width", active ? "2.8" : "1.8");
+    route.setAttribute("stroke", active ? "#d9483b" : "#1f7a8c");
+    route.setAttribute("stroke-width", active ? "3.2" : "1.8");
   });
 
   const card = document.getElementById("mapInfoCard");
