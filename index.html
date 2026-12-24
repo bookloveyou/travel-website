@@ -23,7 +23,7 @@
       </a>
       <nav class="nav-links" id="navLinks">
         <a href="#explore-map">探索地圖</a>
-        <a href="#destinations">精選目的地</a>
+        <a href="destinations.html">精選目的地</a>
         <a href="#quiz">旅遊測驗</a>
         <a href="#itinerary-builder">拖曳排程</a>
         <a href="#planner">預算規劃</a>
@@ -199,27 +199,19 @@
     </div>
   </section>
 
-  <!-- 精選目的地（含比較勾選功能） -->
+  <!-- 精選目的地入口橫幅（獨立頁面） -->
   <section class="section section-tinted reveal" id="destinations">
     <div class="container">
-      <div class="section-header">
+      <div class="stories-cta-banner">
         <div>
           <p class="section-kicker">FEATURED DESTINATIONS · ☁️ CLOUDFLARE D1 雲端同步</p>
           <h2>本季精選深度目的地</h2>
+          <p class="muted" style="margin: 0.4rem 0 0;">
+            目前已收錄 <strong id="homeDestCountBadge">5</strong> 條雲端深度路線，前往獨立頁面即可進行關鍵字搜尋、季節篩選、收藏與並排比較。
+          </p>
         </div>
-        <div class="filter-tabs" id="filterTabs" role="tablist">
-          <button class="tab active" data-region="all">全部</button>
-          <button class="tab" data-region="japan">日本關西</button>
-          <button class="tab" data-region="europe">歐洲經典</button>
-          <button class="tab" data-region="taiwan">台灣秘境</button>
-          <button class="tab" data-region="other">其他精選</button>
-        </div>
+        <a href="destinations.html" class="btn-primary">探索全部精選目的地 →</a>
       </div>
-
-      <div class="cards-grid" id="destinationsGrid">
-        <!-- 由 app.js 動態渲染 -->
-      </div>
-      <p class="empty-state hidden" id="emptyState">找不到符合條件的目的地，試試切換其他條件或清除搜尋關鍵字。</p>
     </div>
   </section>
 
@@ -565,7 +557,7 @@
   <!-- Toast 通知 -->
   <div class="toast hidden" id="toast"></div>
 
-  <script src="auth.js?v=20261223-13"></script>
-  <script src="app.js?v=20261223-13"></script>
+  <script src="auth.js?v=20261224-1"></script>
+  <script src="app.js?v=20261224-1"></script>
 </body>
 </html>

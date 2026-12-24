@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>精選深度目的地 — 漫旅時光 WANDERLUST</title>
+  <meta name="description" content="探索漫旅時光由 Cloudflare D1 雲端同步的本季精選深度目的地，支援關鍵字搜尋、區域與季節篩選、收藏清單與行程並排比較。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261224-1" />
+</head>
+<body class="subpage">
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 導覽列 -->
+  <header class="navbar scrolled" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html#explore-map">探索地圖</a>
+        <a href="destinations.html" class="nav-active">精選目的地</a>
+        <a href="index.html#quiz">旅遊測驗</a>
+        <a href="index.html#itinerary-builder">拖曳排程</a>
+        <a href="index.html#planner">預算規劃</a>
+        <a href="stories.html">旅人牆</a>
+        <a href="index.html#packing">打包清單</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-icon" id="themeToggleBtn" aria-label="切換深色或淺色主題" title="切換主題">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <div class="nav-auth-slot" id="navAuthSlot"></div>
+        <button class="btn-icon" id="openSavedBtn" aria-label="開啟收藏清單">
+          <span>♡ 收藏</span>
+          <span class="badge" id="savedCount">0</span>
+        </button>
+        <button class="menu-toggle" id="menuToggle" aria-label="開啟選單">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 子頁頁首與搜尋列 -->
+  <section class="subpage-hero">
+    <div class="container">
+      <p class="section-kicker">FEATURED DESTINATIONS · ☁️ CLOUDFLARE D1 雲端即時同步</p>
+      <h1>本季精選深度目的地</h1>
+      <p class="muted subpage-subtitle">
+        精選不趕路的深度旅行路線，支援條件篩選、口袋收藏與最多 3 個目的地並排比較，點擊卡片即可檢視每日行程亮點。
+      </p>
+
+      <form class="search-bar" id="destSearchForm" style="margin-top: 1.5rem;">
+        <div class="search-field">
+          <label for="searchKeyword">搜尋關鍵字</label>
+          <input type="text" id="searchKeyword" placeholder="搜尋京都、沖繩、瑞士、希臘、九份..." />
+        </div>
+        <div class="search-field">
+          <label for="searchRegion">旅遊區域</label>
+          <select id="searchRegion">
+            <option value="all">全部區域</option>
+            <option value="japan">日本關西 / 日本</option>
+            <option value="europe">歐洲經典</option>
+            <option value="taiwan">台灣秘境</option>
+            <option value="other">其他精選</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="searchSeason">理想季節</label>
+          <select id="searchSeason">
+            <option value="all">不限季節</option>
+            <option value="春">春季賞花</option>
+            <option value="夏">夏季避暑</option>
+            <option value="秋">秋季楓紅</option>
+            <option value="冬">冬季雪景</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary search-submit">篩選行程</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 精選目的地卡片列表 -->
+  <main class="section" id="destinations">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">CURATED ROUTES</p>
+          <h2 id="destCountHeading">全部精選路線</h2>
+        </div>
+        <div class="filter-tabs" id="filterTabs" role="tablist">
+          <button class="tab active" data-region="all">全部</button>
+          <button class="tab" data-region="japan">日本關西 / 日本</button>
+          <button class="tab" data-region="europe">歐洲經典</button>
+          <button class="tab" data-region="taiwan">台灣秘境</button>
+          <button class="tab" data-region="other">其他精選</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="destinationsGrid">
+        <p class="muted" style="grid-column: 1 / -1; text-align: center; padding: 2rem;">正在從 Cloudflare D1 載入雲端精選目的地...</p>
+      </div>
+      <p class="empty-state hidden" id="emptyState">找不到符合條件的目的地，試試切換其他條件或清除搜尋關鍵字。</p>
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-text">漫旅時光 <small>WANDERLUST</small></span>
+      </a>
+      <p class="muted">© 2026 漫旅時光 Wanderlust Travel · Powered by GitHub Pages + Cloudflare D1.</p>
+    </div>
+  </footer>
+
+  <!-- 行程詳情 Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" aria-label="關閉視窗">✕</button>
+      <div class="modal-hero">
+        <img id="modalImg" src="" alt="" />
+        <span class="pill modal-badge" id="modalBadge"></span>
+      </div>
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <div>
+            <p class="modal-location" id="modalLocation"></p>
+            <h3 id="modalTitle"></h3>
+          </div>
+          <div class="modal-price" id="modalPrice"></div>
+        </div>
+        <p class="muted" id="modalDesc"></p>
+
+        <h4>精選每日行程亮點</h4>
+        <ol class="itinerary-list" id="modalItinerary"></ol>
+
+        <div class="modal-footer">
+          <button class="btn-outline" id="modalSaveBtn">♡ 加入收藏</button>
+          <button class="btn-outline" id="modalBuilderBtn">✎ 帶入拖曳排程</button>
+          <button class="btn-primary" id="modalPlanBtn">用規劃器估算預算</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 行程比較浮動列 -->
+  <div class="compare-dock hidden" id="compareDock">
+    <div class="compare-dock-info">
+      <strong>⚖ 行程比較</strong>
+      <span id="compareDockNames">已選擇 0 個行程</span>
+    </div>
+    <div class="compare-dock-actions">
+      <button type="button" class="btn-outline btn-sm" id="clearCompareBtn">清除</button>
+      <button type="button" class="btn-primary btn-sm" id="openCompareModalBtn">開始比較</button>
+    </div>
+  </div>
+
+  <!-- 行程比較 Modal -->
+  <div class="modal-backdrop hidden" id="compareModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <button class="modal-close" id="closeCompareModalBtn" aria-label="關閉比較視窗">✕</button>
+      <div class="modal-body">
+        <p class="section-kicker">SIDE-BY-SIDE COMPARISON</p>
+        <h3>目的地並排比較</h3>
+        <div class="compare-table-wrap" id="compareTableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 收藏清單側邊抽屜 -->
+  <div class="drawer-backdrop hidden" id="savedDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3>我的收藏行程</h3>
+        <button class="modal-close static" id="closeDrawerBtn" aria-label="關閉收藏清單">✕</button>
+      </div>
+      <div class="drawer-body" id="savedList"></div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="auth.js?v=20261224-1"></script>
+  <script src="destinations.js?v=20261224-1"></script>
+</body>
+</html>

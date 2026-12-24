@@ -571,6 +571,9 @@ function openCompareModal() {
 }
 
 function renderDestinations() {
+  const countBadge = document.getElementById("homeDestCountBadge");
+  if (countBadge) countBadge.textContent = DESTINATIONS.length;
+  if (!grid || !emptyState) return;
   const kw = currentKeyword.trim().toLowerCase();
   const filtered = DESTINATIONS.filter((d) => {
     const matchRegion = currentRegion === "all" || d.region === currentRegion;
@@ -1121,7 +1124,7 @@ document.querySelectorAll(".nav-links a").forEach((link) => {
   });
 });
 
-document.getElementById("filterTabs").addEventListener("click", (e) => {
+document.getElementById("filterTabs")?.addEventListener("click", (e) => {
   const btn = e.target.closest(".tab");
   if (!btn) return;
   document.querySelectorAll("#filterTabs .tab").forEach((t) => t.classList.remove("active"));
@@ -1133,18 +1136,18 @@ document.getElementById("filterTabs").addEventListener("click", (e) => {
 
 document.getElementById("heroSearchForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  currentKeyword = document.getElementById("searchKeyword").value;
-  currentRegion = document.getElementById("searchRegion").value;
-  currentSeason = document.getElementById("searchSeason").value;
-
-  document.querySelectorAll("#filterTabs .tab").forEach((t) => {
-    t.classList.toggle("active", t.dataset.region === currentRegion);
-  });
-  renderDestinations();
-  document.getElementById("destinations").scrollIntoView({ behavior: "smooth" });
+  const q = document.getElementById("searchKeyword").value.trim();
+  const region = document.getElementById("searchRegion").value;
+  const season = document.getElementById("searchSeason").value;
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (region && region !== "all") params.set("region", region);
+  if (season && season !== "all") params.set("season", season);
+  const qs = params.toString();
+  window.location.href = qs ? `destinations.html?${qs}` : "destinations.html";
 });
 
-grid.addEventListener("click", (e) => {
+grid?.addEventListener("click", (e) => {
   const saveBtn = e.target.closest("[data-save]");
   if (saveBtn) {
     toggleSave(saveBtn.dataset.save);
@@ -1272,6 +1275,17 @@ function syncDestinationSelects() {
   }
 }
 
+function applyDestParamFromUrl() {
+  const destParam = new URLSearchParams(window.location.search).get("dest");
+  if (!destParam || !DESTINATIONS.some((d) => d.id === destParam)) return;
+  const planSel = document.getElementById("planDest");
+  if (planSel) {
+    planSel.value = destParam;
+    updatePlanner();
+  }
+  loadBuilderDest(destParam);
+}
+
 async function loadDestinationsFromCloud() {
   try {
     const res = await fetch(`${DESTINATIONS_API_BASE}/api/destinations`, { method: "GET" });
@@ -1281,6 +1295,7 @@ async function loadDestinationsFromCloud() {
       DESTINATIONS = data.destinations;
       localStorage.setItem("wanderlust_destinations", JSON.stringify(DESTINATIONS));
       syncDestinationSelects();
+      applyDestParamFromUrl();
       renderDestinations();
       renderSavedDrawer();
       renderMapInfo(DESTINATIONS.some((d) => d.id === activeMapId) ? activeMapId : DESTINATIONS[0].id);
@@ -1298,6 +1313,7 @@ async function loadDestinationsFromCloud() {
 initTheme();
 initScrollEffects();
 syncDestinationSelects();
+applyDestParamFromUrl();
 renderMapInfo(DESTINATIONS[0]?.id || "kyoto");
 updateSavedUI();
 renderQuiz();
