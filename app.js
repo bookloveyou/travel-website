@@ -267,7 +267,59 @@ let activeModalId = null;
 let savedIds = JSON.parse(localStorage.getItem("wanderlust_saved") || "[]");
 let compareIds = [];
 let activeMapId = "kyoto";
+let activeMapRegion = "all";
 let mapScale = 1;
+
+// 經緯度座標對照表（用於將 D1 資料庫景點投影至 1000x500 世界地圖）
+const DESTINATION_COORDS = {
+  kyoto: [35.01, 135.77],
+  santorini: [36.46, 25.38],
+  swiss: [46.62, 8.04],
+  taiwan: [25.11, 121.84],
+  okinawa: [26.7, 128.02],
+  hokkaido: [43.59, 142.46],
+  mtfuji: [35.51, 138.76],
+  kanazawa: [36.26, 136.9],
+  tokyo: [35.3, 139.48],
+  hallstatt: [47.56, 13.65],
+  amalfi: [40.63, 14.48],
+  paris: [48.86, 2.35],
+  iceland: [64.05, -16.18],
+  prague: [50.09, 14.42],
+  alishan: [23.51, 120.8],
+  sunmoonlake: [23.86, 120.92],
+  taroko: [24.16, 121.62],
+  queenstown: [-45.03, 168.66],
+  banff: [51.32, -116.19],
+  bali: [-8.51, 115.26],
+};
+
+function getMapXY(dest, idx) {
+  let latLng = DESTINATION_COORDS[dest.id];
+  if (!latLng) {
+    // 對於管理者未來新增的自訂景點，依區域自動分配合理座標並避免重疊
+    const regionFallback = {
+      japan: [36.2, 138.2],
+      europe: [47.5, 10.5],
+      taiwan: [23.9, 121.0],
+      other: [15.0, 105.0],
+    };
+    const base = regionFallback[dest.region] || [20.0, 40.0];
+    const jitterLat = ((idx % 5) - 2) * 2.6;
+    const jitterLng = ((idx % 7) - 3) * 3.4;
+    latLng = [base[0] + jitterLat, base[1] + jitterLng];
+  }
+  const [lat, lng] = latLng;
+  const x = Math.round(((lng + 180) / 360) * 1000);
+  const y = Math.round(((90 - lat) / 180) * 500);
+  return { x, y };
+}
+
+function getShortLabel(dest) {
+  const parts = String(dest.location || dest.title).split("・");
+  const raw = (parts[1] || parts[0] || dest.title).split("&")[0].trim();
+  return raw.length > 8 ? raw.slice(0, 8) : raw;
+}
 
 // Quiz State
 let quizStep = 0;
@@ -365,54 +417,164 @@ function initScrollEffects() {
 }
 
 // =========================================================
-// 1. 互動式探索地圖
+// 1. 互動式探索地圖（完全依 Cloudflare D1 景點資料庫動態產生）
 // =========================================================
+function buildDynamicMap() {
+  const pinsLayer = document.getElementById("mapPinsLayer");
+  const routesLayer = document.getElementById("mapRoutesLayer");
+  const quickBar = document.getElementById("mapQuickBar");
+  const heading = document.getElementById("mapHeading");
+  if (!pinsLayer || !routesLayer || !quickBar) return;
+
+  const visibleDests =
+    activeMapRegion === "all"
+      ? DESTINATIONS
+      : DESTINATIONS.filter((d) => d.region === activeMapRegion);
+
+  if (heading) {
+    heading.textContent = `互動式探索地圖（共 ${visibleDests.length} 個雲端景點）`;
+  }
+
+  // 若目前選中的景點不在篩選清單內，自動切到第一個
+  if (visibleDests.length > 0 && !visibleDests.some((d) => d.id === activeMapId)) {
+    activeMapId = visibleDests[0].id;
+  }
+
+  // 台灣出發基準點 (25.03, 121.56) -> (838, 180)
+  const originX = 838;
+  const originY = 180;
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  routesLayer.innerHTML = "";
+  pinsLayer.innerHTML = "";
+  quickBar.innerHTML = "";
+
+  visibleDests.forEach((d, idx) => {
+    const { x, y } = getMapXY(d, idx);
+    const isActive = d.id === activeMapId;
+
+    // 1. 動態產生弧線航線
+    const midX = Math.round((originX + x) / 2);
+    const dist = Math.hypot(x - originX, y - originY);
+    const curveLift = Math.min(110, Math.max(22, dist * 0.25));
+    const midY = Math.max(18, Math.round(Math.min(originY, y) - curveLift));
+
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("id", `route-${d.id}`);
+    path.setAttribute("class", `flight-route ${isActive ? "active" : ""}`);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#2d9da6");
+    path.setAttribute("stroke-width", isActive ? "2.8" : "1.8");
+    path.setAttribute("stroke-dasharray", "6 6");
+    path.setAttribute("d", `M${originX},${originY} Q${midX},${midY} ${x},${y}`);
+    routesLayer.appendChild(path);
+
+    // 2. 動態產生互動地標圓點
+    const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("class", `map-pin ${isActive ? "active" : ""}`);
+    g.setAttribute("data-map-id", d.id);
+    g.setAttribute("transform", `translate(${x}, ${y})`);
+
+    const pulse = document.createElementNS(svgNS, "circle");
+    pulse.setAttribute("class", "pin-pulse");
+    pulse.setAttribute("r", isActive ? "16" : "11");
+    pulse.setAttribute("fill", isActive ? "#e87a5d" : "#2d9da6");
+    pulse.setAttribute("opacity", "0.28");
+
+    const core = document.createElementNS(svgNS, "circle");
+    core.setAttribute("class", "pin-core");
+    core.setAttribute("r", isActive ? "7" : "5.2");
+    core.setAttribute("fill", isActive ? "#e87a5d" : "#2d9da6");
+    core.setAttribute("stroke", "#ffffff");
+    core.setAttribute("stroke-width", "1.8");
+    core.setAttribute("filter", "url(#glow)");
+
+    const label = document.createElementNS(svgNS, "text");
+    label.setAttribute("y", y < 60 ? "22" : "-13");
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("class", "pin-label");
+    label.textContent = getShortLabel(d);
+
+    g.appendChild(pulse);
+    g.appendChild(core);
+    g.appendChild(label);
+    pinsLayer.appendChild(g);
+
+    // 3. 動態產生下方快速導覽按鈕
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = `map-chip ${isActive ? "active" : ""}`;
+    chip.dataset.mapId = d.id;
+    chip.textContent = `📍 ${getShortLabel(d)}`;
+    quickBar.appendChild(chip);
+  });
+
+  if (visibleDests.length > 0) {
+    renderMapInfo(activeMapId);
+  }
+}
+
 function renderMapInfo(id) {
   activeMapId = id;
   const d = DESTINATIONS.find((item) => item.id === id) || DESTINATIONS[0];
+  if (!d) return;
 
   document.querySelectorAll(".map-pin").forEach((pin) => {
-    pin.classList.toggle("active", pin.dataset.mapId === id);
+    const active = pin.dataset.mapId === id;
+    pin.classList.toggle("active", active);
+    const core = pin.querySelector(".pin-core");
+    const pulse = pin.querySelector(".pin-pulse");
+    if (core) {
+      core.setAttribute("r", active ? "7" : "5.2");
+      core.setAttribute("fill", active ? "#e87a5d" : "#2d9da6");
+    }
+    if (pulse) {
+      pulse.setAttribute("r", active ? "16" : "11");
+      pulse.setAttribute("fill", active ? "#e87a5d" : "#2d9da6");
+    }
   });
   document.querySelectorAll(".map-chip").forEach((chip) => {
     chip.classList.toggle("active", chip.dataset.mapId === id);
   });
   document.querySelectorAll(".flight-route").forEach((route) => {
-    route.classList.toggle("active", route.id === `route-${id}`);
+    const active = route.id === `route-${id}`;
+    route.classList.toggle("active", active);
+    route.setAttribute("stroke-width", active ? "2.8" : "1.8");
   });
 
   const card = document.getElementById("mapInfoCard");
+  if (!card) return;
   card.innerHTML = `
     <div>
-      <img class="map-info-thumb" src="${d.image}" alt="${d.title}" />
+      <img class="map-info-thumb" src="${escapeHTML(d.image)}" alt="${escapeHTML(d.title)}" />
       <div style="margin-top: 1rem;">
-        <span class="pill">${d.regionLabel} · ${d.seasonText}</span>
-        <h3 style="margin-top: 0.6rem;">${d.title}</h3>
-        <p class="muted" style="font-size: 0.9rem; margin: 0.4rem 0 0;">${d.description}</p>
+        <span class="pill">${escapeHTML(d.regionLabel)} · ${escapeHTML(d.seasonText)}</span>
+        <h3 style="margin-top: 0.6rem;">${escapeHTML(d.title)}</h3>
+        <p class="muted" style="font-size: 0.9rem; margin: 0.4rem 0 0;">${escapeHTML(d.description)}</p>
       </div>
       <div class="map-meta-grid">
         <div class="map-meta-item">
           <small>交通 / 飛航時間</small>
-          <strong>${d.flightTime}</strong>
+          <strong>${escapeHTML(d.flightTime || "依行程安排")}</strong>
         </div>
         <div class="map-meta-item">
           <small>氣候與節奏</small>
-          <strong>${d.pace}</strong>
+          <strong>${escapeHTML(d.pace || "深度慢旅")}</strong>
         </div>
         <div class="map-meta-item">
           <small>建議天數</small>
-          <strong>${d.duration}</strong>
+          <strong>${escapeHTML(d.duration)}</strong>
         </div>
         <div class="map-meta-item">
           <small>參考起價</small>
-          <strong>${d.priceLabel}</strong>
+          <strong>${escapeHTML(d.priceLabel)}</strong>
         </div>
       </div>
     </div>
     <div class="map-info-actions">
-      <button type="button" class="btn-primary btn-sm" data-map-detail="${d.id}">查看詳細行程</button>
-      <button type="button" class="btn-outline btn-sm" data-map-builder="${d.id}">帶入拖曳排程</button>
-      <button type="button" class="btn-outline btn-sm" data-map-packing="${d.id}">查看打包清單</button>
+      <button type="button" class="btn-primary btn-sm" data-map-detail="${escapeHTML(d.id)}">查看詳細行程</button>
+      <button type="button" class="btn-outline btn-sm" data-map-builder="${escapeHTML(d.id)}">帶入拖曳排程</button>
+      <button type="button" class="btn-outline btn-sm" data-map-packing="${escapeHTML(d.id)}">查看打包清單</button>
     </div>
   `;
 }
@@ -422,8 +584,18 @@ function updateMapZoom() {
   if (svg) svg.style.transform = `scale(${mapScale})`;
 }
 
-document.querySelectorAll(".map-pin").forEach((pin) => {
-  pin.addEventListener("click", () => renderMapInfo(pin.dataset.mapId));
+document.getElementById("mapPinsLayer")?.addEventListener("click", (e) => {
+  const pin = e.target.closest(".map-pin");
+  if (pin) renderMapInfo(pin.dataset.mapId);
+});
+
+document.getElementById("mapRegionTabs")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-map-region]");
+  if (!btn) return;
+  document.querySelectorAll("#mapRegionTabs .tab").forEach((t) => t.classList.remove("active"));
+  btn.classList.add("active");
+  activeMapRegion = btn.dataset.mapRegion;
+  buildDynamicMap();
 });
 
 document.getElementById("mapQuickBar").addEventListener("click", (e) => {
@@ -1298,7 +1470,7 @@ async function loadDestinationsFromCloud() {
       applyDestParamFromUrl();
       renderDestinations();
       renderSavedDrawer();
-      renderMapInfo(DESTINATIONS.some((d) => d.id === activeMapId) ? activeMapId : DESTINATIONS[0].id);
+      buildDynamicMap();
       updatePlanner();
       renderBuilder();
     }
@@ -1314,7 +1486,7 @@ initTheme();
 initScrollEffects();
 syncDestinationSelects();
 applyDestParamFromUrl();
-renderMapInfo(DESTINATIONS[0]?.id || "kyoto");
+buildDynamicMap();
 updateSavedUI();
 renderQuiz();
 renderBuilder();
