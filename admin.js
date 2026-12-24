@@ -116,6 +116,11 @@
           <td>
             <div>${escapeHTML(d.location)}</div>
             <span class="tag">${escapeHTML(d.regionLabel)} (${escapeHTML(d.region)})</span>
+            ${
+              d.lat !== null && d.lat !== undefined && d.lng !== null && d.lng !== undefined
+                ? `<div class="muted" style="font-size:0.74rem; margin-top:0.25rem;">📍 ${Number(d.lat).toFixed(2)}, ${Number(d.lng).toFixed(2)}</div>`
+                : ""
+            }
           </td>
           <td>
             <strong>${escapeHTML(d.priceLabel)}</strong>
@@ -200,6 +205,65 @@
     updateImagePreview(e.target.value.trim());
   });
 
+  function updateAdminPickerPin(x, y) {
+    const pin = document.getElementById("adminPickerPin");
+    const hint = document.getElementById("adminMapPickerHint");
+    if (!pin) return;
+    if (x !== null && y !== null && !Number.isNaN(Number(x)) && !Number.isNaN(Number(y))) {
+      pin.setAttribute("transform", `translate(${Number(x)}, ${Number(y)})`);
+      pin.classList.remove("hidden");
+      if (hint) hint.textContent = `已定位於地圖座標 (${Math.round(x)}, ${Math.round(y)})`;
+    } else {
+      pin.classList.add("hidden");
+      if (hint) hint.textContent = "提示：點擊小地圖任意位置即可精準設定紅點位置，或手動輸入 GPS 經緯度自動換算。";
+    }
+  }
+
+  function gpsToMapXYClient(lat, lng) {
+    const x = Math.round(((Number(lng) + 180) / 360) * 930 + 35);
+    const y = Math.round(((90 - Number(lat)) / 180) * 510 + 35);
+    return {
+      x: Math.min(970, Math.max(30, x)),
+      y: Math.min(560, Math.max(30, y)),
+    };
+  }
+
+  document.getElementById("adminMapPickerSvg")?.addEventListener("click", (e) => {
+    const svg = e.currentTarget;
+    const rect = svg.getBoundingClientRect();
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * 590);
+    const estLng = Number((((x - 35) / 930) * 360 - 180).toFixed(4));
+    const estLat = Number((90 - ((y - 35) / 510) * 180).toFixed(4));
+
+    document.getElementById("destMapX").value = x;
+    document.getElementById("destMapY").value = y;
+    document.getElementById("destLat").value = estLat;
+    document.getElementById("destLng").value = estLng;
+    updateAdminPickerPin(x, y);
+  });
+
+  ["destLat", "destLng"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", () => {
+      const latVal = document.getElementById("destLat").value;
+      const lngVal = document.getElementById("destLng").value;
+      if (latVal !== "" && lngVal !== "") {
+        const { x, y } = gpsToMapXYClient(latVal, lngVal);
+        document.getElementById("destMapX").value = x;
+        document.getElementById("destMapY").value = y;
+        updateAdminPickerPin(x, y);
+      }
+    });
+  });
+
+  ["destMapX", "destMapY"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", () => {
+      const x = document.getElementById("destMapX").value;
+      const y = document.getElementById("destMapY").value;
+      if (x !== "" && y !== "") updateAdminPickerPin(x, y);
+    });
+  });
+
   function resetDestForm() {
     const form = document.getElementById("adminDestForm");
     if (!form) return;
@@ -208,6 +272,7 @@
     const idInput = document.getElementById("destId");
     idInput.disabled = false;
     updateImagePreview("");
+    updateAdminPickerPin(null, null);
     document.getElementById("destSubmitBtn").textContent = "＋ 新增目的地至雲端";
     document.getElementById("destFormModeHint").textContent = "目前為「新增模式」，點擊下方列表的「編輯」可修改既有目的地。";
   }
@@ -229,6 +294,11 @@
     document.getElementById("destImage").value = dest.image || "";
     updateImagePreview(dest.image || "");
     document.getElementById("destTags").value = (dest.tags || []).join(", ");
+    document.getElementById("destLat").value = dest.lat ?? "";
+    document.getElementById("destLng").value = dest.lng ?? "";
+    document.getElementById("destMapX").value = dest.mapX ?? "";
+    document.getElementById("destMapY").value = dest.mapY ?? "";
+    updateAdminPickerPin(dest.mapX ?? null, dest.mapY ?? null);
     document.getElementById("destDescription").value = dest.description || "";
     document.getElementById("destItinerary").value = (dest.itinerary || []).join("\n");
 
@@ -258,6 +328,10 @@
       flightPerPerson: Number(document.getElementById("destFlightCost").value) || 0,
       image: document.getElementById("destImage").value.trim(),
       tags: document.getElementById("destTags").value.trim(),
+      lat: document.getElementById("destLat").value,
+      lng: document.getElementById("destLng").value,
+      mapX: document.getElementById("destMapX").value,
+      mapY: document.getElementById("destMapY").value,
       description: document.getElementById("destDescription").value.trim(),
       itinerary: document.getElementById("destItinerary").value.trim(),
     };

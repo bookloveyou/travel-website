@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223-13" />
+  <link rel="stylesheet" href="styles.css?v=20261224-6" />
 </head>
 <body class="subpage">
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -150,6 +150,36 @@
                 <label for="destTags">特色標籤（逗號分隔）</label>
                 <input type="text" id="destTags" placeholder="例如：海景度假村, 浮潛, 古宇利島" />
               </div>
+              <div class="form-field">
+                <label for="destLat">GPS 緯度（Latitude）</label>
+                <input type="number" step="0.0001" id="destLat" placeholder="例如：35.0116" />
+              </div>
+              <div class="form-field">
+                <label for="destLng">GPS 經度（Longitude）</label>
+                <input type="number" step="0.0001" id="destLng" placeholder="例如：135.7681" />
+              </div>
+              <div class="form-field">
+                <label>地圖像素座標（點下方小地圖自動定位）</label>
+                <div class="coord-pair-inputs">
+                  <input type="number" step="1" id="destMapX" placeholder="X (0-1000)" />
+                  <input type="number" step="1" id="destMapY" placeholder="Y (0-590)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 互動式迷你世界地圖選點器 -->
+            <div class="form-field">
+              <label>📍 互動式地圖點選定位（直接點擊世界地圖設定景點紅點位置）</label>
+              <div class="admin-map-picker" id="adminMapPicker">
+                <svg viewBox="0 0 1000 590" id="adminMapPickerSvg" aria-label="後台地圖座標選點器">
+                  <image href="images/world-map.jpg" x="0" y="0" width="1000" height="590" preserveAspectRatio="xMidYMid slice" />
+                  <g id="adminPickerPin" class="hidden">
+                    <circle r="16" fill="#d9483b" opacity="0.32"></circle>
+                    <circle r="7.5" fill="#d9483b" stroke="#ffffff" stroke-width="2.4"></circle>
+                  </g>
+                </svg>
+                <span class="muted" id="adminMapPickerHint" style="font-size:0.8rem;">提示：點擊小地圖任意位置即可精準設定紅點位置，或手動輸入 GPS 經緯度自動換算。</span>
+              </div>
             </div>
             <div class="form-field">
               <label for="destDescription">目的地簡介 *</label>
@@ -270,7 +300,7 @@
 
   <div class="toast hidden" id="toast"></div>
 
-  <script src="auth.js?v=20261223-13"></script>
-  <script src="admin.js?v=20261223-13"></script>
+  <script src="auth.js?v=20261224-6"></script>
+  <script src="admin.js?v=20261224-6"></script>
 </body>
 </html>

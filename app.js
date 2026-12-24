@@ -299,10 +299,20 @@ const DESTINATION_MAP_XY = {
 };
 
 function getMapXY(dest, idx) {
+  // 1. 優先讀取 Cloudflare D1 雲端資料庫儲存的地圖座標 (mapX, mapY)
+  if (dest.mapX !== null && dest.mapX !== undefined && dest.mapY !== null && dest.mapY !== undefined) {
+    return { x: Number(dest.mapX), y: Number(dest.mapY) };
+  }
+  // 2. 次優先：若資料庫有 GPS 經緯度 (lat, lng)，自動投影換算
+  if (dest.lat !== null && dest.lat !== undefined && dest.lng !== null && dest.lng !== undefined) {
+    const x = Math.min(970, Math.max(30, Math.round(((Number(dest.lng) + 180) / 360) * 930 + 35)));
+    const y = Math.min(560, Math.max(30, Math.round(((90 - Number(dest.lat)) / 180) * 510 + 35)));
+    return { x, y };
+  }
+  // 3. 本地預設校準表與區域 fallback
   const exact = DESTINATION_MAP_XY[dest.id];
   if (exact) return { x: exact[0], y: exact[1] };
 
-  // 對於管理者未來在後台新增的自訂景點，依區域自動分配合理座標並避免重疊
   const regionFallback = {
     japan: [850, 210],
     europe: [485, 182],

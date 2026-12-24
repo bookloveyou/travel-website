@@ -2461,3 +2461,26 @@ a {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 後台 GPS 座標與迷你地圖選點器 */
+.coord-pair-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.admin-map-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+#adminMapPickerSvg {
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  cursor: crosshair;
+  display: block;
+}
